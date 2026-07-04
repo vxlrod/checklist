@@ -193,7 +193,9 @@
 
     <div class="checks">
       <div class="chk" id="chkReel"><div class="box"></div><span>Reel publié</span></div>
-      <div class="chk" id="chkStory"><div class="box"></div><span>Stories publiées</span></div>
+      <div class="chk" id="chkStoryM"><div class="box"></div><span>Story matin</span></div>
+      <div class="chk" id="chkStoryJ"><div class="box"></div><span>Story journée</span></div>
+      <div class="chk" id="chkStoryS"><div class="box"></div><span>Story soir</span></div>
     </div>
     <div class="backtoday" id="backtoday">← revenir à aujourd'hui</div>
   </div>
@@ -240,6 +242,24 @@
   </details>
 
   <details>
+    <summary>Swipefile · tout ce que tu as posté <span class="chev">›</span></summary>
+    <div class="body">
+      <h4>Ce qui marche (leçons du catalogue)</h4>
+      <ul>
+        <li><b>Foi + hook choc</b> : meilleur ratio likes/vues (15% sur « Tu vas trahir Dieu »).</li>
+        <li><b>Aphorisme métaphore</b> : ta meilleure portée (papillon 155K, arbre 13K et 102 partages).</li>
+        <li><b>Fun / participatif</b> : sous-exploité, 53K sur un seul essai.</li>
+        <li><b>Réflexif / définition</b> : Métanoïa 46K. Le format journal peut percer.</li>
+        <li><b>À éviter</b> : débat frontal (722 vues) et hors-sujet moto (des vues, zéro communauté).</li>
+      </ul>
+      <input class="search" id="swipeSearch" placeholder="Rechercher dans tes posts...">
+      <div class="bcount" id="swipeCount"></div>
+      <div id="swipeList"></div>
+      <p style="font-size:11px;color:var(--muted)">Historique pré-rempli le 4 juillet 2026 depuis ton profil. Les Reels du journal avec des vues s'ajoutent automatiquement.</p>
+    </div>
+  </details>
+
+  <details>
     <summary>Stats · catégories et progression <span class="chev">›</span></summary>
     <div class="body">
       <div class="bcount" id="statRecord"></div>
@@ -247,6 +267,8 @@
       <div id="radarBox"></div>
       <h4>Vues par semaine</h4>
       <div id="weekChart"></div>
+      <h4>Vues moyennes par jour de publication</h4>
+      <div id="dayChart"></div>
       <p style="font-size:11px;color:var(--muted)">Ces stats se remplissent au fil du journal des Reels, quand tu renseignes les vues.</p>
     </div>
   </details>
@@ -349,6 +371,14 @@ Voici mon idée / thème :</div>
       <button class="copybtn" id="expFile">Exporter (fichier)</button>
       <button class="copybtn" id="expCopy">Copier les données</button>
       <button class="copybtn" id="syncLink">Copier le lien de synchro</button>
+      <h4>Rappel de publication</h4>
+      <label style="font-size:13px;display:flex;align-items:center;gap:8px"><input type="checkbox" id="notifOn"> Me rappeler à <input id="notifTime" type="time" value="07:00" style="background:#0b0b0f;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:4px 6px"></label>
+      <div class="bcount">Fonctionne quand l'appli est ouverte (onglet PC ou appli installée à l'écran).</div>
+      <h4>Sauvegarde cloud (gist GitHub, optionnel)</h4>
+      <input id="gistToken" class="search" type="password" placeholder="Colle ici un token GitHub avec le scope gist">
+      <button class="copybtn" id="gistSave">Sauvegarder dans le cloud</button>
+      <button class="copybtn" id="gistLoad">Restaurer</button>
+      <div class="bcount" id="gistStatus"></div>
       <h4>Importer</h4>
       <input type="file" id="impFile" accept=".json,application/json" class="search" style="padding:7px">
       <textarea id="impTxt" class="search" rows="3" placeholder="…ou colle ici les données copiées sur l’autre appareil"></textarea>
@@ -807,8 +837,8 @@ function render(idx){
   document.getElementById("ideaTxt").textContent = pickSubject(subs, dayOfYear()+ideaOffset);
 
   const editable = (idx === todayIdx);
-  ["chkReel","chkStory"].forEach(function(id){
-    const which = id==="chkReel" ? "reel" : "story";
+  Object.keys(CHKS).forEach(function(id){
+    const which = CHKS[id];
     const el = document.getElementById(id);
     const on = editable && localStorage.getItem(keyFor(idx,which))==="1";
     el.classList.toggle("done", on);
@@ -820,6 +850,7 @@ function render(idx){
   document.querySelectorAll(".pill").forEach(function(p){ p.classList.toggle("active", parseInt(p.dataset.idx,10)===idx); });
 }
 
+const CHKS={chkReel:"reel",chkStoryM:"story_m",chkStoryJ:"story_j",chkStoryS:"story_s"};
 function toggle(which){
   if(viewIdx!==todayIdx) return;
   const k = keyFor(todayIdx,which);
@@ -830,10 +861,13 @@ function toggle(which){
     else { for(let i=a.length-1;i>=0;i--){ if(a[i].d===iso) a.splice(i,1); } }
     saveReels(a); renderReels();
   }
+  if(which.indexOf("story")===0){
+    const all=["story_m","story_j","story_s"].every(function(w){ return localStorage.getItem(keyFor(todayIdx,w))==="1"; });
+    localStorage.setItem(keyFor(todayIdx,"story"), all ? "1" : "0");
+  }
   render(todayIdx); buildDots(); renderStreak(); renderDataCount();
 }
-document.getElementById("chkReel").addEventListener("click",function(){ toggle("reel"); });
-document.getElementById("chkStory").addEventListener("click",function(){ toggle("story"); });
+Object.keys(CHKS).forEach(function(id){ document.getElementById(id).addEventListener("click",function(){ toggle(CHKS[id]); }); });
 document.getElementById("backtoday").addEventListener("click",function(){ viewIdx=todayIdx; render(todayIdx); });
 document.getElementById("ideaBtn").addEventListener("click",function(e){ e.preventDefault(); ideaOffset++; render(viewIdx); });
 document.getElementById("qBtn").addEventListener("click",function(e){ e.preventDefault(); qOffset++; render(viewIdx); });
@@ -1041,7 +1075,7 @@ function renderReels(){
   });
   const withV=a.filter(function(r){ return r.v>0; }).sort(function(x,y){ return y.v-x.v; }).slice(0,3);
   top.innerHTML = withV.length ? '<div class="lbl">Tes meilleurs sujets</div>'+withV.map(function(r){ return '<div class="qbi">'+Number(r.v).toLocaleString("fr-FR")+' vues · '+r.s+'</div>'; }).join("") : "";
-  renderStats();
+  renderStats(); renderSwipe();
 }
 
 /* ---- Stats ---- */
@@ -1058,6 +1092,24 @@ function bestStreak(){
 function renderStats(){
   const rec=document.getElementById("statRecord"); if(!rec) return;
   rec.textContent="Streak actuel : "+streak()+" j · Record : "+bestStreak()+" j";
+  const dEl=document.getElementById("dayChart");
+  if(dEl){
+    const names=["dim","lun","mar","mer","jeu","ven","sam"];
+    const dayAgg={};
+    swipeAll().forEach(function(r){ if(r.v>0 && r.d && r.d.length===10){ const wd=new Date(r.d+"T12:00:00").getDay(); (dayAgg[wd]=dayAgg[wd]||[]).push(r.v); } });
+    if(!Object.keys(dayAgg).length){ dEl.innerHTML=""; }
+    else{
+      const avg={}; let dmx=1;
+      Object.keys(dayAgg).forEach(function(w){ const v=dayAgg[w]; avg[w]=v.reduce(function(x,y){return x+y;},0)/v.length; if(avg[w]>dmx) dmx=avg[w]; });
+      let g='<div style="display:flex;align-items:flex-end;gap:6px;height:100px">';
+      [1,2,3,4,5,6,0].forEach(function(w){
+        const v=avg[w]||0; const hh=Math.max(3,Math.round(v/dmx*74));
+        g+='<div style="flex:1;text-align:center"><div style="font-size:8px;color:var(--gold-soft)">'+(v?(v>=1000?Math.round(v/100)/10+"K":Math.round(v)):"")+'</div><div style="height:'+hh+'px;background:'+(v?'linear-gradient(180deg,var(--accent),#1e4a58)':'#201014')+';border-radius:3px 3px 0 0"></div><div style="font-size:8px;color:var(--muted);margin-top:2px">'+names[w]+'</div></div>';
+      });
+      g+='</div>';
+      dEl.innerHTML=g;
+    }
+  }
   const a=loadReels().filter(function(r){ return r.v>0; });
   const radar=document.getElementById("radarBox"), wkEl=document.getElementById("weekChart");
   if(!a.length){ radar.innerHTML='<div class="qbi" style="color:var(--muted)">Pas encore de vues renseignées.</div>'; wkEl.innerHTML=""; return; }
@@ -1090,6 +1142,48 @@ function renderStats(){
   wkEl.innerHTML=h;
 }
 
+/* ---- Swipefile ---- */
+const SWIPE=[
+ {t:"Le papillon de nuit (la lampe, la lune, l'écran)", cat:"Mental", v:155000, d:"2026-06", url:"https://www.instagram.com/reel/DZk5i_CoGx4/"},
+ {t:"Vidéo moto (hors-cible assumé)", cat:"Hors-sujet", v:102000, d:"2026-06", url:""},
+ {t:"Qu'est-ce qui fait le plus MAL selon toi ?", cat:"Fun / Participatif", v:53500, d:"2026-04-25", url:"https://www.instagram.com/reel/DVTQ17piC2y/"},
+ {t:"Métanoïa (définition, bibliothèque)", cat:"Vécu / Créateur", v:46000, d:"2026-06", url:"https://www.instagram.com/reel/DY7qFeHIcor/"},
+ {t:"La parabole du marathon (des chaussures, pas une médaille)", cat:"Foi", v:37200, d:"2026-05-24", url:"https://www.instagram.com/reel/DYuqaJ0IhiS/"},
+ {t:"Tu vas trahir Dieu (Pierre)", cat:"Foi", v:21300, d:"2026-05-03", url:"https://www.instagram.com/reel/DX4cj6KILWu/"},
+ {t:"Je veux faire de la muscu mais pas gonfler (le loto, le pain)", cat:"Corps / Défi", v:15700, d:"2026-04", url:"https://www.instagram.com/reel/DWykPYBCJbQ/"},
+ {t:"Yo fréro, on est en juillet (time-hop)", cat:"Mental", v:14200, d:"2026-07", url:""},
+ {t:"Aucun arbre ne monte au ciel sans racines en enfer", cat:"Mental", v:13300, d:"2026-05-03", url:"https://www.instagram.com/reel/DX4qU9Yo4VS/"},
+ {t:"Montée de nuit à la frontale, Piton des Neiges", cat:"Vécu / Créateur", v:13300, d:"2026-06-28", url:"https://www.instagram.com/reel/DaFrzqiICAq/"},
+ {t:"L'existence n'est pas un produit à noter (10/10)", cat:"Société / Tech", v:12300, d:"2026-06", url:""},
+ {t:"Prière à la salle (peu importe jusqu'où je monte)", cat:"Foi", v:11300, d:"2026-05-04", url:"https://www.instagram.com/reel/DX7N9--oTjS/"},
+ {t:"Les 20 vérités qui font mal", cat:"Mental", v:10900, d:"2026-04", url:"https://www.instagram.com/reel/DW6yRumooOc/"},
+ {t:"Tout peut s'arrêter en une seconde (accident)", cat:"Vécu / Créateur", v:8800, d:"2026-04", url:"https://www.instagram.com/reel/DWwOR_BiFAs/"},
+ {t:"Dieu ne supprimera pas toujours la difficulté", cat:"Foi", v:5700, d:"2026-06", url:""},
+ {t:"On se moquait de lui à la salle", cat:"Masculinité", v:5600, d:"2026-07", url:""},
+ {t:"N'oublie jamais à quel point tu voulais ce que tu as", cat:"Mental", v:5600, d:"2026-06", url:""},
+ {t:"Le diable ne peut pas rendre l'enfer beau", cat:"Foi", v:5500, d:"2026-05", url:""},
+ {t:"Mon Histoire", cat:"Vécu / Créateur", v:5100, d:"2026-04", url:"https://www.instagram.com/reel/DV8xsWnCA82/"},
+ {t:"La boussole avant l'horloge", cat:"Vécu / Créateur", v:4000, d:"2026-06-09", url:"https://www.instagram.com/reel/DZVptKloLuL/"}
+];
+function swipeAll(){
+  const seen={}; const out=[];
+  SWIPE.forEach(function(r){ out.push(r); seen[r.t]=1; });
+  loadReels().forEach(function(r){ if(r.v>0 && !seen[r.s]){ out.push({t:r.s, cat:catOfSubject(r.s,r.d), v:r.v, d:r.d, url:""}); } });
+  return out.sort(function(a,b){ return (b.v||0)-(a.v||0); });
+}
+let swipeQ="";
+function renderSwipe(){
+  const list=document.getElementById("swipeList"); if(!list) return;
+  const q=swipeQ.toLowerCase();
+  const rows=swipeAll().filter(function(r){ return !q || (r.t+" "+r.cat).toLowerCase().indexOf(q)>=0; });
+  document.getElementById("swipeCount").textContent=rows.length+" post(s), trié(s) par vues";
+  list.innerHTML=rows.map(function(r){
+    const views=r.v>=1000?(Math.round(r.v/100)/10+"K"):r.v;
+    const title=r.url?'<a href="'+r.url+'" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">'+r.t+' <span style="color:var(--accent)">▶</span></a>':r.t;
+    return '<div class="bitem"><div class="btext">'+title+'<span class="bcat">'+r.cat+' · '+r.d+'</span></div><div style="flex:0 0 auto;font-weight:700;color:var(--gold-soft)">'+views+'</div></div>';
+  }).join("");
+}
+
 /* ---- Archive des defis ---- */
 (function(){
   const n=new Date(); const cur=n.getFullYear()+"-"+((n.getMonth()<9?"0":"")+(n.getMonth()+1));
@@ -1109,7 +1203,7 @@ function renderDefiHistory(){
 
 /* ---- Export / import ---- */
 function collectData(){
-  const o={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf("peter_")===0) o[k]=localStorage.getItem(k); }
+  const o={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf("peter_")===0 && k!=="peter_gist_token") o[k]=localStorage.getItem(k); }
   return o;
 }
 function exportData(){
@@ -1119,6 +1213,8 @@ function renderDataCount(){
   const el=document.getElementById("dataCount"); if(!el) return;
   const n=Object.keys(collectData()).length;
   el.textContent = n ? n+" entrée(s) enregistrée(s) dans ce navigateur." : "Aucune donnée pour l’instant · coche une case, règle ton défi ou ajoute un sujet, puis exporte.";
+  clearTimeout(window.__gistT);
+  window.__gistT=setTimeout(function(){ if(window.gistBackup && localStorage.getItem("peter_gist_token")) gistBackup(true); }, 20000);
 }
 function importData(str){
   try{ let o=JSON.parse(str); if(o && o.data) o=o.data; let n=0; for(const k in o){ if(k.indexOf("peter_")===0){ localStorage.setItem(k,o[k]); n++; } }
@@ -1140,6 +1236,63 @@ document.getElementById("expCopy").addEventListener("click",function(){
 });
 document.getElementById("impBtn").addEventListener("click",function(){ const v=document.getElementById("impTxt").value.trim(); if(v) importData(v); });
 document.getElementById("impFile").addEventListener("change",function(){ const f=this.files[0]; if(!f) return; const r=new FileReader(); r.onload=function(){ importData(r.result); }; r.readAsText(f); });
+
+/* ---- Rappel de publication ---- */
+(function(){
+  const on=document.getElementById("notifOn"), tm=document.getElementById("notifTime");
+  if(!on) return;
+  on.checked = localStorage.getItem("peter_notif")==="1";
+  tm.value = localStorage.getItem("peter_notif_time")||"07:00";
+  on.addEventListener("change",function(){
+    localStorage.setItem("peter_notif", on.checked?"1":"0");
+    if(on.checked && window.Notification && Notification.permission!=="granted"){ Notification.requestPermission(); }
+  });
+  tm.addEventListener("change",function(){ localStorage.setItem("peter_notif_time", tm.value||"07:00"); });
+})();
+function notifCheck(){
+  if(localStorage.getItem("peter_notif")!=="1") return;
+  const tmv=localStorage.getItem("peter_notif_time")||"07:00";
+  const n=new Date(); const cur=(n.getHours()<10?"0":"")+n.getHours()+":"+(n.getMinutes()<10?"0":"")+n.getMinutes();
+  if(cur<tmv) return;
+  if(localStorage.getItem(keyFor(todayIdx,"reel"))==="1") return;
+  const flag="peter_notifed_"+isoDate();
+  if(localStorage.getItem(flag)) return;
+  localStorage.setItem(flag,"1");
+  if(window.Notification && Notification.permission==="granted"){ new Notification("C'est Peter", {body:"Ton Reel du jour n'est pas encore publié."}); }
+}
+setInterval(notifCheck, 60000);
+
+/* ---- Sauvegarde cloud (gist) ---- */
+(function(){
+  const tok=document.getElementById("gistToken"); if(!tok) return;
+  const st=document.getElementById("gistStatus");
+  tok.value = localStorage.getItem("peter_gist_token")||"";
+  tok.addEventListener("change",function(){ localStorage.setItem("peter_gist_token", tok.value.trim()); });
+  function hdrs(){ return {"Authorization":"Bearer "+(localStorage.getItem("peter_gist_token")||""),"Accept":"application/vnd.github+json","Content-Type":"application/json"}; }
+  window.gistBackup=function(auto){
+    const token=localStorage.getItem("peter_gist_token");
+    if(!token){ if(!auto) st.textContent="Colle d'abord un token GitHub (scope gist)."; return; }
+    const body={description:"Sauvegarde checklist Peter",public:false,files:{"peter-checklist.json":{content:exportData()}}};
+    const id=localStorage.getItem("peter_gist_id");
+    fetch("https://api.github.com/gists"+(id?"/"+id:""),{method:id?"PATCH":"POST",headers:hdrs(),body:JSON.stringify(body)})
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(j){ if(j.id) localStorage.setItem("peter_gist_id", j.id); st.textContent="Sauvegardé dans le cloud à "+new Date().toLocaleTimeString("fr-FR")+"."; })
+      .catch(function(e){ st.textContent="Échec de la sauvegarde ("+e.message+"). Vérifie le token."; });
+  };
+  document.getElementById("gistSave").addEventListener("click",function(){ gistBackup(false); });
+  document.getElementById("gistLoad").addEventListener("click",function(){
+    const id=localStorage.getItem("peter_gist_id");
+    if(!id){ st.textContent="Aucune sauvegarde cloud connue ici. Sauvegarde d'abord, ou passe par le lien de synchro."; return; }
+    fetch("https://api.github.com/gists/"+id,{headers:hdrs()})
+      .then(function(r){ return r.json(); })
+      .then(function(j){ importData(j.files["peter-checklist.json"].content); })
+      .catch(function(){ st.textContent="Échec de la restauration."; });
+  });
+})();
+
+/* ---- Hors-ligne ---- */
+if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
+document.getElementById("swipeSearch").addEventListener("input",function(){ swipeQ=this.value; renderSwipe(); });
 
 /* ---- Lien de synchro ---- */
 const SITE_URL="https://vxlrod.github.io/checklist/";
@@ -1164,7 +1317,7 @@ document.getElementById("syncLink").addEventListener("click",function(){
 /* ---- Nettoyage des vieilles clés (>400 jours) ---- */
 (function(){
   const cut=new Date(); cut.setDate(cut.getDate()-400); const ci=isoDate(cut); const rm=[];
-  for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); const m=k&&k.match(/^peter_(\d{4}-\d{2}-\d{2})_/); if(m && m[1]<ci) rm.push(k); }
+  for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); const m=k&&(k.match(/^peter_(\d{4}-\d{2}-\d{2})_/)||k.match(/^peter_notifed_(\d{4}-\d{2}-\d{2})$/)); if(m && m[1]<ci) rm.push(k); }
   rm.forEach(function(k){ localStorage.removeItem(k); });
 })();
 
@@ -1189,6 +1342,8 @@ renderReels();
 renderDataCount();
 renderDefiHistory();
 renderStats();
+renderSwipe();
+notifCheck();
 render(todayIdx);
 buildDots();
 renderStreak();
