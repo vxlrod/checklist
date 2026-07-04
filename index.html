@@ -344,10 +344,11 @@ Voici mon idée / thème :</div>
   <details>
     <summary>Données · sauvegarde &amp; transfert PC ↔ téléphone <span class="chev">›</span></summary>
     <div class="body">
-      <p>Tes données (streak, sujets faits, Reels, défi…) restent dans CE navigateur. Pour les retrouver sur un autre appareil : exporte ici, importe là-bas. Pense à exporter de temps en temps par sécurité.</p>
+      <p>Tes données (streak, sujets faits, Reels, défi) restent dans CE navigateur. Le fichier PC et le site en ligne comptent comme deux appareils séparés. Le plus simple : copie le lien de synchro ici, puis ouvre-le sur l'autre appareil, tout s'importe automatiquement. L'export fichier reste là comme sauvegarde.</p>
       <div class="bcount" id="dataCount"></div>
       <button class="copybtn" id="expFile">Exporter (fichier)</button>
       <button class="copybtn" id="expCopy">Copier les données</button>
+      <button class="copybtn" id="syncLink">Copier le lien de synchro</button>
       <h4>Importer</h4>
       <input type="file" id="impFile" accept=".json,application/json" class="search" style="padding:7px">
       <textarea id="impTxt" class="search" rows="3" placeholder="…ou colle ici les données copiées sur l’autre appareil"></textarea>
@@ -1139,6 +1140,26 @@ document.getElementById("expCopy").addEventListener("click",function(){
 });
 document.getElementById("impBtn").addEventListener("click",function(){ const v=document.getElementById("impTxt").value.trim(); if(v) importData(v); });
 document.getElementById("impFile").addEventListener("change",function(){ const f=this.files[0]; if(!f) return; const r=new FileReader(); r.onload=function(){ importData(r.result); }; r.readAsText(f); });
+
+/* ---- Lien de synchro ---- */
+const SITE_URL="https://vxlrod.github.io/checklist/";
+document.getElementById("syncLink").addEventListener("click",function(){
+  const b=this;
+  const url=SITE_URL+"#sync="+btoa(unescape(encodeURIComponent(JSON.stringify(collectData()))));
+  function ok(){ b.textContent="Lien copié, ouvre-le sur l'autre appareil"; setTimeout(function(){ b.textContent="Copier le lien de synchro"; },2500); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(ok).catch(function(){ fallback(url); ok(); }); }
+  else { fallback(url); ok(); }
+});
+(function(){
+  if(location.hash.indexOf("#sync=")===0){
+    try{
+      const o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(6)))));
+      let n=0; for(const k in o){ if(k.indexOf("peter_")===0){ localStorage.setItem(k,o[k]); n++; } }
+      alert(n+" entrées synchronisées sur cet appareil.");
+      location.replace(location.pathname+location.search);
+    }catch(e){ alert("Lien de synchro invalide."); }
+  }
+})();
 
 /* ---- Nettoyage des vieilles clés (>400 jours) ---- */
 (function(){
