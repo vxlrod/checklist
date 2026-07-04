@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050507">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Peter">
+<link rel="manifest" id="manifestLink">
+<title>Peter · Checklist du jour</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@600;800&display=swap');
+  :root{
+    --bg:#050507; --surface:#0c0c10; --elev:#12121a; --line:#33161a;
+    --gold:#e62429; --gold-soft:#ff7a7a; --text:#ece8df; --muted:#8f8a7e;
+    --green:#67c07a; --green-bg:#173021; --red:#e0917f; --red-bg:#2c1a17;
+    --accent:#39d6ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:'Rajdhani',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(700px 320px at 50% -120px, rgba(230,36,41,.08), transparent 70%),
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,.008) 3px 4px)}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px;position:relative;z-index:1}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+  .brand{font-family:'Orbitron',sans-serif;font-weight:800;letter-spacing:1.5px;font-size:13px;text-shadow:0 0 14px rgba(230,36,41,.45)}
+  .brand span{color:var(--gold)}
+  .date{font-size:12px;color:var(--muted);text-align:right;line-height:1.4}
+  .defi{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:linear-gradient(180deg,#220c0e,#150808);border:1px solid #6b2024;
+    border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--gold-soft)}
+  .defi b{color:#fff}
+  .defi button{background:transparent;border:1px solid #6b2024;color:var(--gold-soft);
+    font-size:11px;padding:4px 9px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .streakbar{display:inline-block;font-size:12px;font-weight:700;color:var(--muted);
+    border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;margin-bottom:10px}
+  .streakbar.on{color:var(--gold-soft);border-color:#6b2024;background:#200c0e;box-shadow:0 0 12px rgba(230,36,41,.3)}
+  .addrow{display:flex;gap:6px;align-items:center;margin:8px 0}
+  .addrow select{background:#0b0b0f;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:8px;font-size:12px;max-width:130px}
+  .addrow input{flex:1}
+  .addrow button{background:#2a0f12;border:1px solid var(--gold);color:var(--gold-soft);font-size:12px;font-weight:700;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .vinp{flex:0 0 84px;background:#0b0b0f;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:6px 8px;font-size:12px}
+  .card{background:linear-gradient(180deg,var(--elev),var(--surface));
+    border:1px solid var(--line);border-radius:18px;padding:22px;position:relative;overflow:hidden;box-shadow:0 0 28px rgba(230,36,41,.10), inset 0 0 80px rgba(230,36,41,.03)}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--gold);box-shadow:0 0 14px var(--gold)}
+  .kicker{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .daybadge{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+    color:#050507;background:var(--gold);padding:3px 10px;border-radius:999px;box-shadow:0 0 12px rgba(230,36,41,.55)}
+  .theme{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:800;margin:4px 0 2px;letter-spacing:.5px}
+  .angle{font-size:12px;color:var(--muted);margin-bottom:14px}
+  .timechip{display:block;background:#0b0b0f;border:1px solid var(--line);
+    border-left:3px solid var(--accent);border-radius:10px;padding:9px 12px;font-size:12.5px;
+    color:#bfeaf7;margin-bottom:6px}
+  .timechip b{color:#fff}
+  .idea{background:linear-gradient(180deg,#200c0e,#140809);border:1px solid var(--gold);
+    border-radius:12px;padding:12px 14px;margin:14px 0 4px}
+  .idea .lbl{color:var(--gold-soft)}
+  .idea .txt{font-size:16px;font-weight:700;color:#fff;margin:4px 0 8px;line-height:1.35}
+  .idea button{background:#2a0f12;border:1px solid var(--gold);color:var(--gold-soft);
+    font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer}
+  .row{margin:14px 0}
+  .lbl{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--gold-soft);font-weight:700;margin-bottom:5px}
+  .val{font-size:15px;line-height:1.5}
+  .hook{background:#0b0b0f;border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:10px;padding:12px 14px;font-size:15px;font-style:italic;color:#fff}
+  .avoid{color:var(--red);font-style:normal;font-size:12px;margin-top:6px}
+  .modelref{background:#0b0b0f;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5}
+  .reftitle{color:#fff;font-weight:600}
+  .refv{color:var(--green);font-weight:700;font-size:11px;margin-left:4px;white-space:nowrap}
+  .modelref a{color:var(--accent);font-weight:700;font-size:12px;text-decoration:none;margin-left:6px}
+  .refextra{font-size:12px;color:var(--muted);margin-top:5px}
+  .refnote{font-size:11px;color:var(--gold-soft);margin-top:5px}
+  .stories{margin:4px 0 0;padding-left:18px}
+  .stories li{margin:5px 0;font-size:14px;line-height:1.45}
+  .qday{background:#0a1418;border:1px solid #1e4a58;border-left:3px solid var(--accent);border-radius:12px;padding:12px 14px;margin:12px 0 4px}
+  .qday .qtxt{font-size:15px;font-weight:700;color:#fff;margin:4px 0 8px;line-height:1.35}
+  .qday button{background:#0d1a20;border:1px solid #1e4a58;color:#7fe3ff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer}
+  .checks{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .chk{flex:1;min-width:150px;cursor:pointer;user-select:none;border:1px solid var(--line);
+    background:#0b0b0f;border-radius:12px;padding:14px;display:flex;align-items:center;gap:10px;
+    font-weight:700;font-size:14px;transition:.15s}
+  .chk .box{width:22px;height:22px;border-radius:7px;border:2px solid var(--muted);
+    display:flex;align-items:center;justify-content:center;font-size:14px;flex:0 0 auto}
+  .chk.done{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+  .chk.done .box{background:var(--green);border-color:var(--green);color:#050507}
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:18px 0 8px}
+  .pill{text-align:center;padding:10px 4px;border-radius:12px;border:1px solid var(--line);
+    background:var(--surface);cursor:pointer;transition:.15s}
+  .pill .d{font-size:11px;font-weight:800;color:var(--muted)}
+  .pill .t{font-size:9px;color:var(--muted);margin-top:3px;line-height:1.2;height:22px;overflow:hidden}
+  .pill.active{border-color:var(--gold);background:#200c0e;box-shadow:0 0 10px rgba(230,36,41,.3)}
+  .pill.active .d{color:var(--gold)}
+  .pill.today{box-shadow:0 0 0 1px var(--gold) inset}
+  .pill .dots{display:flex;gap:4px;justify-content:center;margin-top:4px}
+  .pill .dot{width:5px;height:5px;border-radius:50%;background:#3a3a40;opacity:.45}
+  .pill .dot.dr.on{background:var(--gold);opacity:1;box-shadow:0 0 6px var(--gold)}
+  .pill .dot.ds.on{background:var(--accent);opacity:1;box-shadow:0 0 6px var(--accent)}
+  .dotlegend{text-align:center;font-size:9px;color:var(--muted);margin:-4px 0 10px;letter-spacing:1.5px;text-transform:uppercase}
+  .backtoday{font-size:12px;color:var(--accent);cursor:pointer;display:none;margin-top:2px}
+  details{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-top:12px;overflow:hidden}
+  summary{cursor:pointer;padding:14px 16px;font-weight:700;font-size:14px;list-style:none;
+    display:flex;align-items:center;gap:8px}
+  summary::-webkit-details-marker{display:none}
+  summary .chev{margin-left:auto;color:var(--muted);transition:.2s}
+  details[open] summary .chev{transform:rotate(90deg)}
+  .body{padding:0 16px 16px;font-size:13.5px;line-height:1.6;color:#dcd8cd}
+  .body h4{color:var(--gold-soft);font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin:14px 0 4px}
+  .body ul{margin:4px 0;padding-left:18px}
+  .body li{margin:3px 0}
+  .arc{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .arc .step{background:#0b0b0f;border:1px solid var(--line);border-left:3px solid var(--gold);
+    border-radius:10px;padding:10px 12px}
+  .arc .step b{color:#fff}
+  .arc .t{color:var(--muted);font-size:11px;float:right}
+  .promptbox{background:#0b0b0f;border:1px solid var(--line);border-radius:10px;padding:12px;
+    font-size:12px;line-height:1.55;color:#cfcabb;white-space:pre-wrap;max-height:260px;overflow:auto}
+  .copybtn{margin-top:8px;background:#2a0f12;border:1px solid var(--gold);color:var(--gold-soft);
+    font-size:12px;font-weight:700;padding:8px 12px;border-radius:8px;cursor:pointer}
+  .copybtn.ok{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .fbtn{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+  .fbtn.on{border-color:var(--gold);background:#200c0e;color:var(--gold-soft)}
+  .search{width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:#0b0b0f;color:var(--text);font-size:13px;margin:4px 0 8px}
+  .bitem{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid #201014;font-size:13px}
+  .bitem.done .btext{opacity:.4;text-decoration:line-through}
+  .btext{flex:1;line-height:1.4}
+  .bcat{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:block;margin-top:2px}
+  .btog{flex:0 0 auto;display:flex;gap:4px}
+  .btog button{width:28px;height:28px;border-radius:7px;border:1px solid var(--line);background:#0b0b0f;color:var(--muted);cursor:pointer;font-size:12px}
+  .btog button.on{border-color:var(--gold);color:var(--gold);background:#200c0e}
+  .bcount{font-size:11px;color:var(--muted);margin:6px 0}
+  .qbi{padding:7px 0;border-bottom:1px solid #201014;font-size:13px;line-height:1.4}
+  .wsep{color:var(--gold-soft);font-size:11px;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin:14px 0 6px;border-top:1px solid var(--line);padding-top:10px}
+  .mrow{display:flex;gap:10px;padding:8px 4px;border-bottom:1px solid #201014}
+  .mrow.today{background:#200c0e;border-radius:8px;border-bottom:none}
+  .mdate{flex:0 0 44px;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;line-height:1.3}
+  .mrow.today .mdate{color:var(--gold)}
+  .mbody{flex:1}
+  .mformat{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--gold-soft);font-weight:700}
+  .mtopic{font-size:13px;color:#dcd8cd;margin-top:1px}
+  .mbeat{font-size:13px;color:#fff;font-weight:700;background:#220c0e;border-left:3px solid var(--gold);border-radius:8px;padding:6px 9px;margin-top:4px}
+  .mbonus{display:inline-block;font-size:10px;color:var(--accent);border:1px solid #1e4a58;border-radius:6px;padding:2px 6px;margin-top:4px;margin-right:5px}
+  .mtag{display:inline-block;font-size:10px;color:var(--gold-soft);margin-top:4px}
+  .rule{margin-top:20px;background:linear-gradient(180deg,#200c0e,#140809);
+    border:1px solid var(--gold);border-radius:14px;padding:14px 16px;font-size:13px;color:var(--gold-soft)}
+  .rule b{color:#fff}
+  .foot{text-align:center;color:var(--muted);font-size:11px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">C'EST <span>PETER</span> · checklist du jour</div>
+    <div class="date" id="date"></div>
+  </div>
+
+  <div class="streakbar" id="streak"></div>
+
+  <div class="defi" id="defiBanner">
+    <span>Défi du mois : <b id="defiTxt"></b> <span id="defiCount" style="opacity:.75"></span></span>
+    <button id="defiEdit">modifier</button>
+  </div>
+
+  <div class="card" id="card">
+    <div class="kicker"><span class="daybadge" id="badge">—</span></div>
+    <div class="theme" id="theme"></div>
+    <div class="angle" id="angle"></div>
+
+    <div class="timechip">Poste ~1h avant ton pic · <b>fenêtre matin</b> (heure de ton compte) · teste aussi <b>21h–minuit</b> (= 19h–22h métropole). Évite 18h.</div>
+
+    <div class="idea">
+      <div class="lbl">Idée de Reel du jour (piochée dans tes sujets)</div>
+      <div class="txt" id="ideaTxt"></div>
+      <button id="ideaBtn">Autre idée</button>
+    </div>
+
+    <div class="row"><div class="lbl">Format prouvé</div><div class="val" id="format"></div></div>
+    <div class="row"><div class="lbl">Modèle qui a cartonné (même style)</div><div class="modelref" id="formatRef"></div></div>
+    <div class="row"><div class="lbl">Exemple de hook (3 premières sec)</div><div class="hook" id="hook"></div><div class="avoid" id="avoid"></div></div>
+    <div class="row"><div class="lbl">Stories du jour (le core)</div><ul class="stories" id="storyList"></ul></div>
+
+    <div class="qday">
+      <div class="lbl">Question du jour (story box)</div>
+      <div class="qtxt" id="qDay"></div>
+      <button id="qBtn">Autre question</button>
+    </div>
+
+    <div class="row"><div class="lbl">CTA participation (fin du Reel)</div><div class="val" id="cta"></div></div>
+
+    <div class="checks">
+      <div class="chk" id="chkReel"><div class="box"></div><span>Reel publié</span></div>
+      <div class="chk" id="chkStory"><div class="box"></div><span>Stories publiées</span></div>
+    </div>
+    <div class="backtoday" id="backtoday">← revenir à aujourd'hui</div>
+  </div>
+
+  <div class="week" id="week"></div>
+  <div class="dotlegend"><span style="color:var(--gold)">●</span> Reel &nbsp;·&nbsp; <span style="color:var(--accent)">●</span> Stories</div>
+
+  <details open>
+    <summary>Plan du mois · défi <span id="defiMonth"></span> <span class="chev">›</span></summary>
+    <div class="body">
+      <p>Ton feuilleton en 5 épisodes (1 par vendredi). Les autres jours suivent ta structure, avec un sujet pioché dans tes idées. <b></b> = créneau pour tester un viral bonus. Aujourd'hui est surligné.</p>
+      <div id="monthPlan"></div>
+      <div id="defiHistory"></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Toute ta banque de sujets <span class="chev">›</span></summary>
+    <div class="body">
+      <input class="search" id="bankSearch" placeholder="Rechercher un sujet...">
+      <div class="filters" id="bankFilters"></div>
+      <div class="addrow"><select id="addCat"></select><input class="search" id="addTxt" placeholder="Ajouter ton idée de sujet…" style="margin:0"><button id="addBtn">+ Ajouter</button></div>
+      <div class="bcount" id="bankCount"></div>
+      <div id="bankList"></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Banque de questions (story box) <span class="chev">›</span></summary>
+    <div class="body">
+      <p>Pioche ici pour tes story box · pour ne jamais reposer la même. Choisis le jour, tu vois direct quoi mettre.</p>
+      <div class="filters" id="qFilters"></div>
+      <div id="qList"></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Mes Reels publiés · sujets &amp; vues <span class="chev">›</span></summary>
+    <div class="body">
+      <p>Chaque « Reel publié » coché s’ajoute ici avec le sujet du jour. Renseigne les vues après 48h : au bout de quelques semaines tu verras quels sujets performent vraiment.</p>
+      <div id="reelTop"></div>
+      <div id="reelList"></div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Stats · catégories et progression <span class="chev">›</span></summary>
+    <div class="body">
+      <div class="bcount" id="statRecord"></div>
+      <h4>Vues moyennes par catégorie</h4>
+      <div id="radarBox"></div>
+      <h4>Vues par semaine</h4>
+      <div id="weekChart"></div>
+      <p style="font-size:11px;color:var(--muted)">Ces stats se remplissent au fil du journal des Reels, quand tu renseignes les vues.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Prompt Gemini · storytelling rigoureux (5 temps) <span class="chev">›</span></summary>
+    <div class="body">
+      <p>Colle ce prompt dans Gemini, puis ton idée à la fin. Il applique ta structure PDF à la lettre.</p>
+      <div class="promptbox" id="prompt">Tu es un scénariste expert en storytelling short-form (Reels/TikTok) et tu appliques RIGOUREUSEMENT la structure en 5 temps ci-dessous, sans jamais la contourner ni sauter une étape. Tu écris comme un vrai gars de 20 ans (foi + discipline + mental, île de La Réunion), jamais donneur de leçons, jamais "corporate", jamais IA.
+
+Je te donnerai une idée ou un thème. Tu produis un script de 30 à 60 secondes structuré EXACTEMENT ainsi :
+
+1) HOOK · 0:00, MAXIMUM 12 mots. Il doit arrêter le scroll. Choisis 1 des 5 types : CHOC / SAGESSE / QUESTION / AFFIRMATION / TIME-HOP. Il DOIT ouvrir une boucle (curiosity gap) : le spectateur veut la suite. Donne-moi 3 variantes de hook, chacune avec son type entre parenthèses.
+
+2) CONTEXTE · environ 0:05. 1 à 2 phrases MAXIMUM (1 idée toutes les 4-5 secondes). Juste assez de décor pour qu'on comprenne pourquoi ça compte POUR LE SPECTATEUR. Écris-le pour que la réponse au hook n'arrive qu'à la toute fin.
+
+3) CONFLIT / TWIST · environ 0:15. Commence OBLIGATOIREMENT par "Mais…" (ou "Sauf que…"). L'obstacle doit être relié directement au but posé dans le hook. Priorise une émotion INTERNE (peur, doute, honte) plutôt qu'un obstacle externe.
+
+4) TURNING POINT · environ 0:25. UN SEUL instant de bascule, jamais un montage. "Alors j'ai réalisé…", "j'ai changé pour…". Ça doit sembler reproductible par le spectateur et amener logiquement le payoff.
+
+5) RÉSOLUTION / LEÇON · de 0:40 à la fin. Le payoff qui FERME la boucle ouverte par le hook. Une petite victoire précise suffit. Relie-la à la réalité du spectateur (ce que ça change pour lui).
+
+RÈGLES STRICTES :
+- Insère un 2e hook "invisible" au milieu du script pour relancer l'attention.
+- Phrases courtes, rythme parlé, première personne, ton anecdotique.
+- INTERDIT : hooks "3 astuces/tips", ton prêcheur ou formel, phrases qui sonnent scriptées ou IA, clichés de dev perso.
+- Termine le Reel par un appel à participer (une question à poser en commentaire).
+
+FORMAT DE TA RÉPONSE :
+- 3 options de hook (avec le type).
+- Le script complet, découpé par les 5 temps avec les timings.
+- La ligne de CTA participation.
+- Puis pose-moi 3 à 4 questions précises pour adapter le script à mon style, mon audience (jeunes hommes francophones, foi/discipline/mental) et mes visuels.
+
+Voici mon idée / thème :</div>
+      <button class="copybtn" id="copyBtn">Copier le prompt Gemini</button>
+    </div>
+  </details>
+
+  <details>
+    <summary>Le Story Arc en 5 temps <span class="chev">›</span></summary>
+    <div class="body">
+      <div class="arc">
+        <div class="step"><span class="t">0:00 · &lt;12 mots</span><b>1. HOOK</b> · arrête le scroll. 5 types : Choc, Sagesse, Question, Affirmation, Time-hop. Ouvre une boucle.</div>
+        <div class="step"><span class="t">0:05</span><b>2. CONTEXTE</b> · 1-2 phrases, pourquoi ça compte pour LUI.</div>
+        <div class="step"><span class="t">0:15</span><b>3. CONFLIT</b> · commence par « MAIS ». Émotion interne &gt; obstacle externe.</div>
+        <div class="step"><span class="t">0:25</span><b>4. TURNING POINT</b> · un seul instant de bascule. Pas un montage.</div>
+        <div class="step"><span class="t">0:40 → fin</span><b>5. RÉSOLUTION</b> · ferme la boucle, petite victoire précise, reliée à sa réalité.</div>
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Veille virale · reprendre sans diluer <span class="chev">›</span></summary>
+    <div class="body">
+      <h4>Le test 10 sec (un seul « non » = poubelle)</h4>
+      <ul>
+        <li>Puis-je y mettre MA vérité (foi / mental / vécu) ?</li>
+        <li>Ça parle à ma cible, pas à un public random ?</li>
+        <li>Ça renforce mon positionnement ou ça le dilue ?</li>
+        <li>Reproductible avec mes moyens (moi, mon tel, la Réunion) ?</li>
+      </ul>
+      <p>Garde le squelette (hook, rythme, promesse), change le fond (ton vécu), réécris avec tes mots.</p>
+      <div class="avoid" style="margin-top:6px;background:var(--red-bg);border:1px solid #4a2a24;border-radius:10px;padding:10px 12px">
+        Règle anti-moto : un viral hors-sujet peut faire 100K et 200 mauvais abonnés. Qualité d'audience &gt; vues. <b>Max 2 reprises/sem, sur tes jours portée.</b>
+      </div>
+    </div>
+  </details>
+
+  <details>
+    <summary>Principes + tes chiffres <span class="chev">›</span></summary>
+    <div class="body">
+      <ul>
+        <li><b>Ton angle est rare</b> : foi + mental + honnêteté d'apprenti. Le physique est une <b>preuve</b>, pas le centre.</li>
+        <li><b>Ce qui perce</b> = idée poétique (1 métaphore) ou parabole. Pas le sport brut, ni la citation seule, ni le débat frontal.</li>
+        <li><b>Ton moteur = le partage.</b> Écris des phrases citables.</li>
+        <li><b>Portée ≠ communauté.</b> Un CTA participation sur chaque contenu = ton prochain palier.</li>
+        <li><b>La question fun marche fort :</b> « Qu’est-ce qui fait le plus MAL selon TOI ? » = 53,5K + 4 941 likes (<a href="https://www.instagram.com/reel/DVTQ17piC2y/" target="_blank" rel="noopener" style="color:var(--accent)">▶</a>). Un Reel léger/participatif par semaine, sans casser ton image.</li>
+        <li><b>La foi + hook choc = ton meilleur ratio :</b> « Tu vas trahir Dieu » (21,3K, ~15% likes/vues) et la prière à la salle (11,3K, que des « Amen »). Ose le hook provocant si le fond est solide.</li>
+      </ul>
+      <h4>Tes chiffres (30 j · relevé du 2 juillet 2026)</h4>
+      <ul>
+        <li><b>419K vues · 231K comptes atteints</b> · <b>91,7% de non-abonnés</b>.</li>
+        <li><b>Reels = 93% des vues, 97% des interactions.</b> Posts photo = 0,3%.</li>
+        <li><b>27 clics seulement sur ton lien en 30j</b> → rappelle ton lead magnet en story 2-3×/sem + commentaire épinglé.</li>
+      </ul>
+      <h4>Fuseau</h4>
+      <ul>
+        <li>Les heures d'activité sont dans le fuseau réglé sur ton compte. Vérifie qu'il est sur La Réunion (UTC+4).</li>
+        <li>Public surtout métropole (UTC+2 l'été, 2h derrière toi) → la vague nocturne du graph = leur soirée. Teste et compare la portée de la 1re heure.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>Données · sauvegarde &amp; transfert PC ↔ téléphone <span class="chev">›</span></summary>
+    <div class="body">
+      <p>Tes données (streak, sujets faits, Reels, défi…) restent dans CE navigateur. Pour les retrouver sur un autre appareil : exporte ici, importe là-bas. Pense à exporter de temps en temps par sécurité.</p>
+      <div class="bcount" id="dataCount"></div>
+      <button class="copybtn" id="expFile">Exporter (fichier)</button>
+      <button class="copybtn" id="expCopy">Copier les données</button>
+      <h4>Importer</h4>
+      <input type="file" id="impFile" accept=".json,application/json" class="search" style="padding:7px">
+      <textarea id="impTxt" class="search" rows="3" placeholder="…ou colle ici les données copiées sur l’autre appareil"></textarea>
+      <button class="copybtn" id="impBtn">Importer</button>
+    </div>
+  </details>
+
+  <div class="rule"><b>Règle d'or :</b> chaque Reel finit par un appel à participer. C'est ce qui transforme tes partages en commentaires · donc ta portée en communauté.</div>
+  <div class="foot">Banque de sujets + questions · idées piochées auto · cases remises à zéro chaque jour</div>
+</div>
+
+<script>
+const DAYS = [
+  {
+    day:"Dimanche", theme:"La Parabole · Le cadre (Foi)",
+    angle:"Ton format 37K. Foi racontée en histoire, pas en citation.",
+    format:"Foi en HISTOIRE / parabole ou personnage biblique raconté.",
+    hook:"« Un homme a demandé la victoire à Dieu. Il a reçu des chaussures, pas une médaille. »",
+    avoid:"Pas la citation biblique seule sur un paysage (~1K).",
+    stories:["Matin : un verset ou une pensée du jour (face cam, brut)","Journée : un moment de repos / ton dimanche vécu","Soir : Q&A blocages (question box)"],
+    cta:"Q&A : « t'as un blocage sur quoi en ce moment ? »"
+  },
+  {
+    day:"Lundi", theme:"L'Aphorisme · Mindset brut",
+    angle:"Ton moteur de portée (format 144K).",
+    format:"Face cam, UNE métaphore forte.",
+    hook:"« Tu regardes ta vie à travers un écran pendant qu'elle passe derrière toi. »",
+    avoid:"",
+    stories:["Matin : ton objectif de la semaine (face cam selfie)","Journée : un instant qui illustre ton aphorisme","Soir : sondage lié à ton message du jour"],
+    cta:"—"
+  },
+  {
+    day:"Mardi", theme:"L'Histoire · L'ajustement",
+    angle:"Cœur de communauté : ton vécu.",
+    format:"Récit d'UNE galère vécue avec une bascule.",
+    hook:"« Pendant 6 mois j'ai cru que je progressais. En vrai je fuyais. »",
+    avoid:"Pas de listicle « 3 erreurs » · raconte UNE histoire.",
+    stories:["Matin : ton intention du jour","Journée : extrait training / étude du moment","Soir : question box sur une erreur / une leçon"],
+    cta:"« Et toi, ta plus grosse erreur cette année ? »"
+  },
+  {
+    day:"Mercredi", theme:"La Preuve · le corps prouve le mental",
+    angle:"Le physique n'est PAS le sujet : c'est la preuve de ta discipline mentale. Change chaque mois (ton défi).",
+    format:"Ton défi du mois monté avec UNE leçon mentale. Jamais une démo sport.",
+    hook:"« J'ai un mois pour réussir mon {DEFI}. Ce qui me bloque, c'est pas mon corps. »",
+    avoid:"Le sport comme sujet central. Le corps illustre le mental.",
+    stories:["Matin : training du défi ({DEFI})","Journée : une chute / un essai raté (le vrai, sans filtre)","Soir : box « toi aussi t'as une peur qui te bloque ? »"],
+    cta:"Box : « toi aussi t'as une peur qui te bloque sur [X] ? »"
+  },
+  {
+    day:"Jeudi", theme:"La Position incarnée · Opinion",
+    angle:"Ton opinion via une scène, pas un débat sec.",
+    format:"Opinion (masculinité chrétienne) via une SCÈNE vécue.",
+    hook:"« On m'a proposé de faire semblant pour percer. Voilà pourquoi j'ai refusé. »",
+    avoid:"Le débat frontal en Reel = 722 vues. Le débat → en story.",
+    stories:["Matin : ta position du jour en 1 phrase","Journée : les coulisses d'une décision que t'as prise","Soir : sticker débat (ouvre l'opinion)"],
+    cta:"Sticker : « la Gen Z peut encore s'en sortir ? »"
+  },
+  {
+    day:"Vendredi", theme:"Le Labo · Behind the scenes",
+    angle:"Esthétique du réel + fil rouge du défi mensuel.",
+    format:"Montage 24h : réveil 6h, Bible, chantier, entraînement du défi.",
+    hook:"« 6h. Bible. Chantier. Entraînement. Voilà à quoi ça ressemble vraiment. »",
+    avoid:"",
+    stories:["Matin : réveil 6h, setup (Bible, carnet)","Journée : chantier + entraînement du défi","Soir : épisode du défi + teaser de la suite"],
+    cta:"« Épisode X du défi · la suite arrive »"
+  },
+  {
+    day:"Samedi", theme:"Le Journal réflexif · La preuve",
+    angle:"Format réflexif « métanoïa / boussole ». Métanoïa a fini à 46K : ce format peut percer.",
+    format:"Face cam réflexif OU étude / livres.",
+    hook:"« La boussole a été inventée avant l'horloge. Ta direction > ton temps. »",
+    avoid:"",
+    stories:["Matin : une page de carnet / ta lecture du moment","Journée : une réflexion posée face cam","Soir : bilan « 3 victoires / 2 échecs » + Q&A"],
+    cta:"« Bilan : 3 victoires / 2 échecs » (transparence totale)."
+  }
+];
+
+const BANK = {
+  "Mental": [
+    "Pourquoi tu devrais avoir peur de ton propre potentiel",
+    "Pourquoi l'ennui est le terrain fertile de la grandeur",
+    "L'art de se décevoir soi-même pour mieux se reconstruire",
+    "Pourquoi ton cerveau cherche des problèmes quand tu n'en as pas",
+    "Pourquoi tu devrais être ton critique le plus impitoyable",
+    "La différence entre l'ambition saine et l'obsession toxique",
+    "Apprendre à aimer le processus plus que le trophée",
+    "Pourquoi le doute est une preuve d'intelligence, pas de faiblesse",
+    "Le danger de s'identifier à ses succès passés",
+    "Pourquoi tu as besoin d'une mission qui te dépasse",
+    "Le pouvoir de la discipline quand la passion s'éteint",
+    "Pourquoi ton ego est ton plus grand plafond",
+    "Apprendre à mourir à son ancienne version chaque jour",
+    "Pourquoi tu dois protéger ton attention comme ton bien le plus précieux",
+    "L'illusion du « Je serai prêt quand… »",
+    "Pourquoi ton cerveau préfère une souffrance connue à une réussite inconnue",
+    "L'art de se saboter juste avant la ligne d'arrivée",
+    "Ta peur du jugement est une forme d'arrogance",
+    "Pourquoi tu as besoin de plus de critiques et de moins de compliments",
+    "Le piège de la préparation infinie",
+    "Pourquoi tu dois apprendre à travailler quand tu es en colère",
+    "Ta volonté est une ressource épuisable : arrête de la gaspiller",
+    "Le coût caché de dire « oui » par politesse",
+    "Pourquoi l'échec est une information, pas une identité",
+    "Apprendre à détester sa propre médiocrité",
+    "La différence entre être occupé et être productif",
+    "Pourquoi tu devrais noter tes échecs chaque soir",
+    "Le danger de s'entourer de gens toujours d'accord avec toi",
+    "Pourquoi ton futur toi te déteste en ce moment",
+    "La force de l'obsession vs la faiblesse de l'intérêt",
+    "Pourquoi tu fuis le silence",
+    "Le courage de recommencer à zéro à 25, 30 ou 40 ans",
+    "Pourquoi la chance ne sourit qu'à ceux déjà en mouvement",
+    "L'importance de se fixer des objectifs impossibles",
+    "Pourquoi je ne crois pas à la motivation",
+    "L'art de rester calme quand tout s'effondre",
+    "La solitude est le prix de la clarté",
+    "Comment la dopamine rapide détruit ton ambition",
+    "Pourquoi tu stagnes malgré tes efforts",
+    "Le pouvoir du « Non » radical",
+    "Ce que tes excuses disent vraiment de toi",
+    "Apprendre à aimer l'ennui",
+    "Pourquoi le confort est ton plus grand ennemi",
+    "Le mental de celui qui n'a pas de plan B",
+    "Le courage de ne pas être aimé",
+    "Ta flemme est une insulte à tes ancêtres",
+    "Pourquoi tu devrais chercher la douleur chaque matin",
+    "La discipline n'est pas une prison, c'est la clé",
+    "Arrête de tester, commence à décider",
+    "Ton cerveau te ment pour te garder faible",
+    "La discipline silencieuse vs la discipline Instagram",
+    "Ta routine est-elle un bouclier ou un gadget ?",
+    "Tu n'as pas besoin de plus de temps, mais de plus de focus",
+    "Pourquoi tu devrais te lever avant le soleil",
+    "Time-hop : il reste 6 mois à 2026 · la 2e moitié t'appartient",
+    "Ton toi de janvier te regarde : il dit quoi ?",
+    "Les 20 vérités qui font mal (édition discipline)",
+    "10 signes que tu gaspilles ton potentiel",
+    "Aucun arbre ne touche le ciel sans racines en enfer (ta version)"
+  ],
+  "Foi": [
+    "Pourquoi la prière est la forme ultime de discipline mentale",
+    "Le danger de l'orgueil quand on commence à réussir",
+    "Pourquoi tu devrais demander pardon plus souvent",
+    "L'importance de la confession, même à un frère de confiance",
+    "Pourquoi tu dois être un exemple avant d'être un prêcheur",
+    "Le danger de se croire sauvé sans agir comme tel",
+    "Pourquoi tu as besoin d'une règle de vie stricte",
+    "L'importance de la méditation sur la mort (Memento Mori)",
+    "Pourquoi la foi sans œuvres est un cadavre",
+    "Le courage de parler de Dieu dans un milieu séculier",
+    "Pourquoi tu devrais jeûner de paroles inutiles",
+    "Pourquoi la paix intérieure est le plus grand signe de succès",
+    "Vivre pour plaire à un Seul, pas à la foule",
+    "Pourquoi je ne demande plus à Dieu de faciliter ma vie",
+    "La différence entre être religieux et être un soldat du Christ",
+    "Pourquoi la Bible est le livre le plus masculin jamais écrit",
+    "Pourquoi je remercie Dieu pour mes échecs de la semaine",
+    "La prière n'est pas une liste de courses, c'est un rapport de combat",
+    "Pourquoi tu as besoin d'un Père Céleste quand le tien était absent",
+    "Le danger de prêcher ce que tu n'incarnes pas",
+    "Pourquoi ta foi doit être visible dans ta façon de serrer une vis",
+    "Pourquoi je refuse de séparer ma foi de mon Instagram",
+    "Pourquoi tu devrais lire les Psaumes avant d'aller au sport",
+    "La force de dire « Que Ta volonté soit faite »",
+    "Pourquoi ton témoignage est plus puissant que tes conseils",
+    "Le repos du Dimanche est une arme de guerre contre le burn-out",
+    "Porter sa croix, c'est accepter la difficulté avec le sourire",
+    "Pourquoi la tempérance est un super-pouvoir",
+    "La mort n'est pas une fin, c'est un rappel à l'ordre",
+    "Comment pardonner sans être faible",
+    "Pourquoi la foi demande plus de courage que l'athéisme",
+    "L'humilité est la forme ultime de la puissance",
+    "Pourquoi je prie avant chaque entraînement",
+    "La gratitude comme arme de guerre",
+    "Servir quelque chose de plus grand que soi",
+    "Le discernement dans un monde de faux prophètes",
+    "Vivre pour l'éternité, pas pour le week-end",
+    "Pourquoi la vérité blesse avant de libérer",
+    "Pourquoi le monde veut que tu sois tiède",
+    "Pierre a trahi, Judas a trahi · un seul est revenu (la différence)",
+    "Dieu ne veut pas ta perfection, il attend ton retour",
+    "La prière que je fais avant de toucher une barre",
+    "Ta foi ne se mesure pas à tes records mais à tes retours",
+    "« Tu vas trahir Dieu » · pourquoi c'est pas la fin (décline ton 21K)",
+    "Moïse bégayait, David a chuté, Pierre a renié : Dieu se fiche de ton CV"
+  ],
+  "Masculinité": [
+    "Le danger de la gentillesse sans colonne vertébrale",
+    "L'importance de cultiver une forme de sauvagerie contrôlée",
+    "Pourquoi ton regard est ta première ligne de défense",
+    "La luxure est une fuite, la discipline est une maison",
+    "Pourquoi tu perds ta force vitale à chaque clic",
+    "Devenir un homme intègre dans un monde de tentations gratuites",
+    "Pourquoi tu ne peux pas être un leader si tu ne te maîtrises pas",
+    "La pornographie : le mensonge qui détruit ta vision des femmes",
+    "Pourquoi je choisis le combat difficile de la pureté",
+    "Ta force ne sert à rien si tu es esclave de tes pulsions",
+    "Pourquoi la solitude est le terrain de jeu de tes démons",
+    "L'importance d'avoir un frère d'armes pour sa moralité",
+    "Pourquoi la chasteté n'est pas de la faiblesse, mais de la puissance contenue",
+    "Ta femme future mérite un homme, pas un consommateur",
+    "Pourquoi je prie quand la tentation arrive",
+    "Pourquoi tu dois protéger ton imagination",
+    "La vraie masculinité protège, elle ne consomme pas",
+    "Devenir le gardien de la cité de ton propre esprit",
+    "Pourquoi la ville tue ton instinct de guerrier",
+    "Être un homme, c'est porter des poids que personne ne voit",
+    "Pourquoi la vulnérabilité sans force est une faiblesse",
+    "Protéger et pourvoir : un instinct à réveiller",
+    "La force du silence dans un monde bruyant",
+    "Ta colère est une énergie : apprends à la canaliser",
+    "Le respect ne se demande pas, il s'impose par les actes",
+    "Pourquoi tu devrais être capable de violence, et la maîtriser",
+    "L'importance des rites de passage modernes",
+    "Ce que ton père ne t'a jamais dit sur la vie",
+    "Ne sois pas gentil, sois juste et fort",
+    "Pourquoi un vrai homme sait pleurer sans perdre sa force",
+    "L'homme qui n'a pas de but est un homme dangereux",
+    "La discipline du regard : protéger ce que tu consommes"
+  ],
+  "Corps / Défi": [
+    "Le danger de l'ego lifting en Streetlifting",
+    "Pourquoi tu devrais apprendre à aimer les exercices que tu détestes",
+    "Le pouvoir des isométries pour la force mentale",
+    "Pourquoi tes articulations sont plus importantes que tes muscles",
+    "L'art de la patience lors d'un plateau de progression",
+    "L'importance de la mobilité pour l'explosion de force",
+    "Pourquoi la respiration abdominale change ton entraînement",
+    "Pourquoi tu devrais faire des tractions chaque jour",
+    "Pourquoi ton sommeil dicte tes records personnels",
+    "Pourquoi le Streetlifting est le sport de l'honnêteté brute",
+    "Ton corps est une machine, traite-le avec ingénierie",
+    "Pourquoi ton mental lâche avant tes fibres musculaires",
+    "Le poids lesté : la métaphore de tes responsabilités",
+    "Pourquoi une traction propre vaut dix tractions bâclées",
+    "Le silence de la salle à 5h du matin",
+    "La douleur du tendon t'apprend la limite de ton ego",
+    "Pourquoi je ne m'entraîne pas pour plaire, mais pour durer",
+    "Pourquoi tu devrais noter chaque répétition dans un carnet",
+    "La barre ne s'occupe pas de tes sentiments",
+    "Pourquoi le muscle utile est plus beau que le muscle esthétique",
+    "Ton corps ne lâche jamais, c'est ta tête",
+    "Pourquoi la force physique change ta psychologie",
+    "Ta génétique n'est pas ton destin",
+    "Pourquoi le sport est la meilleure thérapie",
+    "Apprendre à échouer sous une barre",
+    "Pourquoi la sueur lave l'esprit",
+    "Ton premier muscle à muscler, c'est ta volonté",
+    "Pourquoi le froid est le meilleur professeur de discipline",
+    "S'entraîner dans le froid, sous la pluie, sans excuses",
+    "Ta posture change ta biochimie : tiens-toi droit",
+    "« Je veux pas trop gonfler » · la réponse qui pique (ton 15K)",
+    "« T'as de la chance d'être motivé » · non. Voilà pourquoi",
+    "« J'ai pas le temps » · démonte l'excuse en 20 secondes"
+  ],
+  "Chantier": [
+    "Ton métier manuel est ta première salle de sport",
+    "Pourquoi je respecte plus un ouvrier qu'un théoricien",
+    "La leçon de discipline cachée dans 8h de chantier",
+    "Pourquoi tes mains calleuses sont ton plus beau CV",
+    "Ce que la fatigue physique t'apprend sur ton mental",
+    "Pourquoi je ne me plains jamais de la météo au travail",
+    "L'art de finir un chantier quand on n'a plus de force",
+    "Pourquoi le travail dur est un privilège, pas une punition",
+    "Pourquoi tu devrais être fier de tes vêtements de travail sales",
+    "Pourquoi une erreur sur le terrain coûte plus qu'une erreur de bureau",
+    "La satisfaction brute de construire quelque chose de réel",
+    "Pourquoi je préfère la sueur à la clim'",
+    "Pourquoi tu devrais être le premier arrivé et le dernier parti",
+    "Le respect se gagne dans l'effort partagé",
+    "Pourquoi je documente ma vie de manœuvre et pas de coach",
+    "L'humilité face à l'outil : tu ne maîtrises rien sans pratique",
+    "Pourquoi le secteur du bâtiment forge les meilleurs hommes",
+    "Pourquoi tu devrais apprendre à réparer tes propres objets",
+    "L'importance de la transmission des savoirs manuels",
+    "Pourquoi tu devrais investir dans des outils de qualité, pas des gadgets"
+  ],
+  "Leadership": [
+    "Le courage de dire « Je ne sais pas » dans un monde d'experts",
+    "Pourquoi tu devrais être le leader que tu aurais aimé suivre",
+    "L'art de donner des responsabilités aux autres pour les faire grandir",
+    "Le danger de la solitude du leader",
+    "Pourquoi tu devrais apprendre à raconter des histoires",
+    "Pourquoi tu dois protéger ton nom de famille comme un trésor",
+    "Le courage de dire la vérité, même quand elle fait mal",
+    "Pourquoi tu devrais être un mentor pour un plus jeune",
+    "L'art de la discipline bienveillante",
+    "Pourquoi tu dois construire une structure qui te survit",
+    "Pourquoi tu devrais écrire tes principes sur papier",
+    "Pourquoi tu dois être le pilier émotionnel de ton foyer",
+    "L'importance de la loyauté fraternelle dans les moments durs",
+    "Pourquoi tu devrais célébrer les victoires de tes frères",
+    "Pourquoi ton héritage n'est pas ton argent, mais tes valeurs",
+    "Quel est le message que tu veux laisser sur ta tombe ?",
+    "Comment devenir le père que tu n'as pas eu",
+    "Pourquoi la discipline silencieuse est plus contagieuse que les cris",
+    "Pourquoi la loyauté est plus précieuse que le talent",
+    "Construire une communauté basée sur des valeurs, pas sur l'intérêt",
+    "Pourquoi tu dois cultiver une vision à 10 ans, pas à 10 jours",
+    "La force de la parole donnée",
+    "Apprendre à écouter avant de vouloir convaincre",
+    "Pourquoi ton intégrité est ta seule véritable monnaie",
+    "Qui pleurera quand tu mourras ?",
+    "Pourquoi un leader doit être le premier à servir",
+    "L'importance de protéger les plus faibles"
+  ],
+  "Vécu / Créateur": [
+    "Pourquoi je ne suis pas un coach, mais un grand frère",
+    "Ce que j'aurais aimé dire à mon moi de 18 ans",
+    "Pourquoi je documente mes galères financières",
+    "L'importance de ne jamais cacher ses cicatrices",
+    "Pourquoi tu devrais arrêter de suivre des influenceurs parfaits",
+    "Le danger de la comparaison : tu es ton seul adversaire",
+    "Pourquoi je préfère être un apprenti toute ma vie",
+    "Pourquoi je refuse de vendre du rêve à 2000€",
+    "Ta crédibilité se construit dans l'ombre, pas sous les projecteurs",
+    "Pourquoi tu devrais être fier de ton parcours chaotique",
+    "La valeur d'un message qui te dit « Merci, j'ai repris ma vie en main »",
+    "Pourquoi je n'ai pas peur de montrer que je galère aussi",
+    "Pourquoi tu dois incarner ton message avant de l'ouvrir",
+    "L'importance de la constance sur 10 ans, pas 10 jours",
+    "Pourquoi je construis un système, pas juste un compte Insta",
+    "Pourquoi je documente mes échecs",
+    "Le courage d'être lisible dans un monde complexe"
+  ],
+  "Fun / Participatif": [
+    "Question à choix : qu'est-ce qui fait le plus MAL ? (décline ton 53K)",
+    "Les 3 types de mecs à la salle · et toi t'es lequel ?",
+    "Tier list de tes excuses préférées",
+    "POV : ton réveil sonne à 4h50 (réaction honnête)",
+    "Note ma journée type sur 10, sois cruel",
+    "Quel personnage biblique t'es selon ta discipline ?",
+    "Réponds sans réfléchir : grasse mat' ou record perso ?",
+    "Les phrases qu'on entend qu'à la salle à La Réunion",
+    "Le pire conseil fitness qu'on m'a donné",
+    "Si ta discipline était un pote, il te dirait quoi là ?",
+    "Ce que ta mère pense de tes réveils à 5h",
+    "Devine mon record avant la fin du Reel"
+  ],
+  "Société / Tech": [
+    "Pourquoi la commodité est en train de ramollir ton caractère",
+    "Le danger des algorithmes qui pensent pour toi",
+    "Pourquoi tu devrais désactiver toutes tes notifications",
+    "L'importance de se confronter physiquement à la nature",
+    "Pourquoi le self-care est parfois une excuse pour la paresse",
+    "Le mensonge de la sécurité financière sans liberté d'esprit",
+    "Pourquoi tu devrais lire des livres vieux de plus de 100 ans",
+    "Le danger de la validation par les likes",
+    "L'importance de déconnecter totalement une fois par semaine",
+    "Pourquoi le minimalisme n'est pas une mode, mais une survie mentale",
+    "Le courage de ne pas avoir de réseaux sociaux",
+    "Pourquoi tu devrais te méfier des conseils simplistes sur TikTok",
+    "L'art de la conversation profonde vs le small talk",
+    "Le danger de la porno-productivité (regarder les autres faire sans agir)",
+    "L'importance de savoir s'ennuyer sans écran",
+    "Devenir un fantôme dans le système tout en y réussissant",
+    "Ton téléphone est le nouveau maître et toi l'esclave",
+    "Comment le minimalisme booste ta productivité",
+    "Ta chambre est le reflet de ton esprit : nettoie-la",
+    "Pourquoi la plupart de tes besoins sont des publicités déguisées",
+    "Apprendre à vivre avec moins pour devenir plus",
+    "Pourquoi tu devrais voyager seul au moins une fois",
+    "Pourquoi la culture du divertissement tue ton génie",
+    "Comment reprendre le contrôle de ton attention en 24h",
+    "Pourquoi tu devrais apprendre à cuisiner tes propres repas",
+    "La tyrannie du confort moderne",
+    "Pourquoi tu es le produit des 5 applications que tu utilises le plus",
+    "Pourquoi ton diplôme ne garantit plus rien",
+    "L'école t'apprend à être un employé, pas un homme libre",
+    "Pourquoi je ne veux pas d'une vie normale",
+    "Le risque le plus dangereux est de ne rien risquer",
+    "Tes amis sont-ils un moteur ou une ancre ?",
+    "Pourquoi tu as peur du succès",
+    "L'argent facile est un piège à rats",
+    "Pourquoi tu dois apprendre à vendre, même si tu n'aimes pas ça",
+    "Pourquoi la plupart des conseils de dev perso sont inutiles"
+  ]
+};
+const QDAY = {
+  1:{label:"Mindset / Attention", items:["Sur quoi tu stagnes en ce moment ?","C'est quoi ta plus grande distraction du moment ?","Ton téléphone te contrôle ou tu le contrôles ?","Quelle discipline tu ne tiens plus depuis 1 semaine ?","Qu'est-ce qui te vole le plus ton temps aujourd'hui ?","Tu te lèves à quelle heure en ce moment ?","C'est quoi ton excuse préférée du moment ?","Ton moi d'il y a 1 an serait fier ou déçu ?","Quelle habitude tu sais toxique mais tu gardes ?","Quelle pensée revient en boucle et te freine ?","Tu te compares à qui en ce moment, et pourquoi ?"]},
+  2:{label:"Erreur / Vécu", items:["Ta plus grosse erreur cette année ?","Un échec récent dont t'as appris un truc ?","Sur quoi tu procrastines que tu sais devoir faire ?","Quelle promesse tu t'es faite et pas tenue ?","T'as déjà cru progresser alors que tu fuyais ?","Le truc dur que tu évites depuis trop longtemps ?","Un moment où t'as failli abandonner ?","Qu'est-ce que tu dirais à ton toi d'il y a 2 ans ?"]},
+  3:{label:"Peur / Engagement (défi)", items:["Toi aussi t'as une peur qui te bloque sur quoi ?","C'est quoi ton « backflip » à toi (le truc qui te fait peur) ?","Tu t'engages à fond ou tu fais les choses à moitié ?","Quel défi tu repousses depuis trop longtemps ?","Ton mental lâche avant ton corps, ça te parle ?","C'est quoi le geste que tu rates encore et encore ?","Qu'est-ce que tu tenterais si t'avais zéro peur du ridicule ?","Ta dernière fois où t'as eu peur mais t'as foncé ?","Quelle version de toi t'as peur de devenir ?","Qu'est-ce que tu ferais si tu n'avais pas peur du jugement ?"]},
+  4:{label:"Débat / Opinion", items:["La Gen Z peut encore s'en sortir, oui ou non ?","Un homme doit-il cacher ses émotions ?","La discipline > la motivation, vrai ou faux ?","Le confort moderne nous rend faibles, d'accord ?","Peut-on parler de foi sur Insta sans être jugé ?","Faut-il annoncer ses objectifs ou les taire ?","La masculinité est en crise ou c'est un mythe ?","Réussir vite : cadeau ou piège ?","Peut-on réussir sans sacrifier sa santé mentale ?","Faut-il couper les réseaux pour se retrouver ?","L'école prépare-t-elle à la vraie vie ?","Le minimalisme : mode ou vraie liberté ?","Peut-on être ambitieux ET en paix ?","La douleur est-elle nécessaire pour grandir ?"]},
+  5:{label:"Sondage (this / that) + coulisses", items:["Se lever à 5h ou finir tard le soir ?","Salle vide à l'aube ou salle pleine le soir ?","Chantier ou bureau ?","Discipline silencieuse ou objectifs annoncés ?","Ville ou nature ?","Douche froide ou grasse mat' ?","Tu veux voir quoi dans mes coulisses ?","Café noir ou rien ?","Lire un vieux livre ou écouter un podcast ?","Cardio ou fonte ?","Solo ou en groupe ?","Planifier ou improviser ?","Filmer ou vivre l'instant ?"]},
+  6:{label:"Bilan / Q&A", items:["Ta plus grosse victoire de la semaine ?","Un échec de la semaine dont t'as appris ?","Pose-moi une question, je réponds en story","C'est quoi ton objectif pour la semaine pro ?","Une chose que t'as améliorée cette semaine ?","Sur quoi tu veux des conseils ?","Ta citation qui te porte en ce moment ?","Tu notes ta semaine sur 10 ?","T'as un sujet que tu veux que je traite ?","Demande-moi ce que tu veux sur la discipline","C'est quoi ton objectif pour ce mois ?"]},
+  0:{label:"Foi", items:["Un verset qui te porte en ce moment ?","Tu pries plutôt le matin ou le soir ?","Ton plus gros combat spirituel du moment ?","Une prière exaucée récemment ?","Comment tu gardes la foi quand c'est dur ?","Un personnage biblique qui t'inspire ?","Une chose pour laquelle t'es reconnaissant aujourd'hui ?","Église ce dimanche, oui ou non ?","Tu jeûnes parfois ? De quoi ?","C'est quoi ta discipline spirituelle du moment ?"]}
+};
+
+const todayIdx = new Date().getDay();
+let viewIdx = todayIdx;
+let ideaOffset = 0;
+let qOffset = 0;
+
+const REFS = {
+  0:{title:"La parabole du marathon · « Dieu a donné des chaussures, pas une médaille »", views:"37,2K", url:"https://www.instagram.com/reel/DYuqaJ0IhiS/", extra:"Aussi : « Tu vas trahir Dieu » · Pierre, 21,3K & 15% de likes/vues", extraUrl:"https://www.instagram.com/reel/DX4cj6KILWu/"},
+  1:{title:"Le papillon de nuit · « tu confonds l'écran et le monde »", views:"155K", url:"https://www.instagram.com/reel/DZk5i_CoGx4/", extra:"Aussi : « L'arbre qui monte au ciel enfonce ses racines en enfer » · 13,3K, 102 partages", extraUrl:"https://www.instagram.com/reel/DX4qU9Yo4VS/"},
+  2:{title:"« Mon Histoire » · Le point de départ a rien de glorieux", views:"5K", url:"https://www.instagram.com/reel/DV8xsWnCA82/"},
+  3:{title:"« Meurs en grimpant » · le défi Piton (storytelling d'effort)", views:"", url:"https://www.instagram.com/reel/DZ0fcswIDYq/", extra:"Aussi : Piton des Neiges +20kg de leste (2,9K)"},
+  4:{title:"Vise le punch du 144K, mais incarné dans une scène vécue", views:"", url:"", note:"Format encore à prouver · surtout PAS un débat frontal (celui-là a fait 722)."},
+  5:{title:"La montée de nuit à la frontale (Piton) · l'esthétique du réel", views:"13,3K", url:"https://www.instagram.com/reel/DaFrzqiICAq/", note:"Ne modèle PAS la vidéo moto (100K mais hors-cible)."},
+  6:{title:"« La boussole avant l'horloge » · le format réflexif / journal", views:"4K", url:"https://www.instagram.com/reel/DZVptKloLuL/", extra:"Aussi : « Métanoïa » · ton 2e meilleur score (46K !)", extraUrl:"https://www.instagram.com/reel/DY7qFeHIcor/"}
+};
+
+function isoDate(d){ d=d||new Date(); const p=function(n){return (n<10?"0":"")+n;}; return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+function keyFor(idx,which){ return "peter_"+isoDate()+"_"+idx+"_"+which; }
+function keyForDate(d,which){ return "peter_"+isoDate(d)+"_"+d.getDay()+"_"+which; }
+function dayOfYear(d){ const n=d||new Date(); const s=new Date(n.getFullYear(),0,0); return Math.floor((n-s)/86400000); }
+function getDefi(){ return localStorage.getItem("peter_defi") || "Backflip / Frontflip"; }
+function fill(s){ return (s||"").replace(/\{DEFI\}/g, getDefi()); }
+function daySubjects(wd){
+  const map={0:"Foi",1:"Mental",2:"Vécu / Créateur",3:"Corps / Défi",4:"Masculinité",5:"Chantier",6:"Société / Tech"};
+  return BANK[map[wd]] || [];
+}
+function recentSubjects(){
+  const lim=new Date(); lim.setDate(lim.getDate()-7); const li=isoDate(lim);
+  const s=new Set(); loadReels().forEach(function(r){ if(r.d>=li) s.add(r.s); }); return s;
+}
+function pickSubject(subs,seed){
+  if(!subs.length) return "·";
+  const rec=recentSubjects();
+  for(let i=0;i<subs.length;i++){ const c=subs[(seed+i)%subs.length]; if(!bankDone.has(c) && !rec.has(c)) return c; }
+  for(let i=0;i<subs.length;i++){ const c=subs[(seed+i)%subs.length]; if(!bankDone.has(c)) return c; }
+  return subs[seed%subs.length];
+}
+
+function render(idx){
+  const d = DAYS[idx];
+  document.getElementById("badge").textContent = d.day;
+  document.getElementById("theme").textContent = d.theme;
+  document.getElementById("angle").textContent = d.angle;
+  document.getElementById("format").textContent = fill(d.format);
+  var r=REFS[idx], fr=document.getElementById("formatRef");
+  if(fr){ var h="";
+    if(r){ h='<span class="reftitle">'+r.title+'</span>';
+      if(r.views) h+='<span class="refv">'+r.views+' vues</span>';
+      if(r.url) h+='<a href="'+r.url+'" target="_blank" rel="noopener">▶ ouvrir</a>';
+      if(r.extra) h+='<div class="refextra">'+r.extra+(r.extraUrl?' <a href="'+r.extraUrl+'" target="_blank" rel="noopener">▶</a>':'')+'</div>';
+      if(r.note) h+='<div class="refnote">'+r.note+'</div>';
+    }
+    fr.innerHTML=h;
+  }
+  document.getElementById("hook").innerHTML = fill(d.hook);
+  const av = document.getElementById("avoid");
+  av.innerHTML = d.avoid || ""; av.style.display = d.avoid ? "block" : "none";
+
+  const sl = document.getElementById("storyList"); sl.innerHTML = "";
+  (d.stories||[]).forEach(function(s){ const li=document.createElement("li"); li.textContent=fill(s); sl.appendChild(li); });
+
+  const qd = QDAY[idx]; const qi = qd ? qd.items[(dayOfYear()+qOffset)%qd.items.length] : "";
+  document.getElementById("qDay").textContent = qi;
+
+  document.getElementById("cta").textContent = d.cta;
+
+  const subs = daySubjects(idx);
+  document.getElementById("ideaTxt").textContent = pickSubject(subs, dayOfYear()+ideaOffset);
+
+  const editable = (idx === todayIdx);
+  ["chkReel","chkStory"].forEach(function(id){
+    const which = id==="chkReel" ? "reel" : "story";
+    const el = document.getElementById(id);
+    const on = editable && localStorage.getItem(keyFor(idx,which))==="1";
+    el.classList.toggle("done", on);
+    el.querySelector(".box").textContent = on ? "✓" : "";
+    el.style.opacity = editable ? "1" : "0.4";
+    el.style.pointerEvents = editable ? "auto" : "none";
+  });
+  document.getElementById("backtoday").style.display = editable ? "none" : "block";
+  document.querySelectorAll(".pill").forEach(function(p){ p.classList.toggle("active", parseInt(p.dataset.idx,10)===idx); });
+}
+
+function toggle(which){
+  if(viewIdx!==todayIdx) return;
+  const k = keyFor(todayIdx,which);
+  localStorage.setItem(k, localStorage.getItem(k)==="1" ? "0" : "1");
+  if(which==="reel"){
+    const a=loadReels(); const iso=isoDate();
+    if(localStorage.getItem(k)==="1"){ if(!a.some(function(r){return r.d===iso;})) a.push({d:iso, s:document.getElementById("ideaTxt").textContent, v:null}); }
+    else { for(let i=a.length-1;i>=0;i--){ if(a[i].d===iso) a.splice(i,1); } }
+    saveReels(a); renderReels();
+  }
+  render(todayIdx); buildDots(); renderStreak(); renderDataCount();
+}
+document.getElementById("chkReel").addEventListener("click",function(){ toggle("reel"); });
+document.getElementById("chkStory").addEventListener("click",function(){ toggle("story"); });
+document.getElementById("backtoday").addEventListener("click",function(){ viewIdx=todayIdx; render(todayIdx); });
+document.getElementById("ideaBtn").addEventListener("click",function(e){ e.preventDefault(); ideaOffset++; render(viewIdx); });
+document.getElementById("qBtn").addEventListener("click",function(e){ e.preventDefault(); qOffset++; render(viewIdx); });
+
+document.getElementById("copyBtn").addEventListener("click",function(){
+  const txt=document.getElementById("prompt").textContent+" "+document.getElementById("ideaTxt").textContent; const btn=this;
+  function ok(){ btn.textContent="✓ Copié !"; btn.classList.add("ok"); setTimeout(function(){ btn.textContent="Copier le prompt Gemini"; btn.classList.remove("ok"); },1800); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok).catch(function(){ fallback(txt); ok(); }); }
+  else { fallback(txt); ok(); }
+});
+function fallback(txt){ const ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{ document.execCommand("copy"); }catch(e){} document.body.removeChild(ta); }
+
+const order=[1,2,3,4,5,6,0];
+const week=document.getElementById("week");
+order.forEach(function(idx){
+  const d=DAYS[idx];
+  const el=document.createElement("div");
+  el.className="pill"+(idx===todayIdx?" today":"");
+  el.innerHTML='<div class="d">'+d.day.slice(0,3)+'</div><div class="t">'+d.theme.split("·")[0].trim()+'</div><div class="dots"><span class="dot dr"></span><span class="dot ds"></span></div>';
+  el.addEventListener("click",function(){ viewIdx=idx; ideaOffset=0; qOffset=0; render(idx); });
+  el.dataset.idx=idx;
+  week.appendChild(el);
+});
+function dateForWeekday(idx){
+  const now=new Date(); const monday=new Date(now);
+  monday.setDate(now.getDate()-((now.getDay()+6)%7));
+  const d=new Date(monday); d.setDate(monday.getDate()+((idx+6)%7)); return d;
+}
+function buildDots(){
+  const lim=new Date(); lim.setHours(23,59,59,999);
+  document.querySelectorAll(".pill").forEach(function(p){
+    const idx=parseInt(p.dataset.idx,10);
+    const d=dateForWeekday(idx);
+    let r=false, s=false;
+    if(d<=lim){ r=localStorage.getItem(keyForDate(d,"reel"))==="1"; s=localStorage.getItem(keyForDate(d,"story"))==="1"; }
+    const dr=p.querySelector(".dr"), ds=p.querySelector(".ds");
+    if(dr) dr.classList.toggle("on", r);
+    if(ds) ds.classList.toggle("on", s);
+  });
+}
+function streak(){
+  let s=0; const d=new Date();
+  if(localStorage.getItem(keyForDate(d,"reel"))!=="1") d.setDate(d.getDate()-1);
+  while(localStorage.getItem(keyForDate(d,"reel"))==="1"){ s++; d.setDate(d.getDate()-1); }
+  return s;
+}
+function renderStreak(){
+  const s=streak(); const el=document.getElementById("streak");
+  el.textContent = s>0 ? (""+s+" jour"+(s>1?"s":"")+" d'affilée (Reel)") : "Streak à lancer · publie ton Reel du jour";
+  el.classList.toggle("on", s>0);
+}
+
+function renderMonth(){
+  const epTitles=[
+    'ÉP.1 · ANNONCE · « J\'ai 30 jours pour réussir mon '+getDefi()+' »',
+    'ÉP.2 · LES CHUTES · la galère, le mur mental',
+    'ÉP.3 · LE DOUTE · « j\'ai failli tout arrêter »',
+    'ÉP.4 · LA BASCULE · le déclic était mental, pas physique',
+    'ÉP.5 · PAYOFF · réussite ou échec assumé + teaser du prochain défi'
+  ];
+  const beats={};
+  (function(){ const n=new Date(); let ep=0;
+    const lastD=new Date(n.getFullYear(),n.getMonth()+1,0).getDate();
+    for(let dd=1; dd<=lastD && ep<epTitles.length; dd++){
+      const dt=new Date(n.getFullYear(),n.getMonth(),dd);
+      if(dt.getDay()===5){ beats[isoDate(dt)]=epTitles[ep++]; }
+    }
+  })();
+  const wdShort=['dim','lun','mar','mer','jeu','ven','sam'];
+  const now=new Date(); const y=now.getFullYear(), m=now.getMonth();
+  const last=new Date(y,m+1,0).getDate();
+  const pad=function(n){ return (n<10?'0':'')+n; };
+  let html=''; let week=0;
+  for(let dd=1; dd<=last; dd++){
+    const date=new Date(y,m,dd); const wd=date.getDay();
+    const iso=y+'-'+pad(m+1)+'-'+pad(dd);
+    if(dd===1 || wd===1){ week++; html+='<div class="wsep">Semaine '+week+'</div>'; }
+    const d=DAYS[wd]; const subs=daySubjects(wd);
+    const topic=subs.length ? pickSubject(subs, dayOfYear(date)) : '';
+    const beat=beats[iso]; const isToday=(dd===now.getDate());
+    let body='<div class="mformat">'+d.theme.split('·')[0].trim()+'</div>';
+    if(beat){ body+='<div class="mbeat">'+beat+'</div>'; }
+    else { body+='<div class="mtopic">'+topic+'</div>'; }
+    if(wd===3 && !beat){ body+='<span class="mtag">training du défi ('+getDefi()+')</span>'; }
+    if(wd===1){ body+='<span class="mbonus">slot bonus : viral repris ou question fun</span>'; }
+    html+='<div class="mrow'+(isToday?' today':'')+'"><div class="mdate">'+wdShort[wd]+' '+dd+'</div><div class="mbody">'+body+'</div></div>';
+  }
+  document.getElementById('monthPlan').innerHTML=html;
+}
+
+function renderDefi(){
+  document.getElementById("defiTxt").textContent = getDefi();
+  document.getElementById("defiMonth").textContent = getDefi();
+  const n=new Date(); const left=new Date(n.getFullYear(),n.getMonth()+1,0).getDate()-n.getDate();
+  document.getElementById("defiCount").textContent = "· J-"+left;
+}
+document.getElementById("defiEdit").addEventListener("click",function(){
+  const v = prompt("Ton défi physique du mois (ex: Backflip / Frontflip, 10km, 30 jours de froid...) :", getDefi());
+  if(v && v.trim()){ localStorage.setItem("peter_defi", v.trim()); renderDefi(); render(viewIdx); renderMonth(); }
+});
+
+/* ---- Banque de sujets ---- */
+function loadSet(k){ try{ return new Set(JSON.parse(localStorage.getItem(k)||"[]")); }catch(e){ return new Set(); } }
+function saveSet(k,s){ localStorage.setItem(k, JSON.stringify(Array.from(s))); }
+let bankDone=loadSet("peter_bank_done"), bankKeep=loadSet("peter_bank_keep");
+let bankCat=null, bankQuery="";
+
+function renderBankFilters(){
+  const cont=document.getElementById("bankFilters"); cont.innerHTML="";
+  const cats=["Tout"].concat(Object.keys(BANK)).concat(["★ Gardés"]);
+  cats.forEach(function(c){
+    const b=document.createElement("button"); b.className="fbtn"; b.textContent=c;
+    const val = c==="Tout"?null:(c==="★ Gardés"?"__keep__":c);
+    if(bankCat===val) b.classList.add("on");
+    b.addEventListener("click",function(){ bankCat=val; renderBankFilters(); renderBank(); });
+    cont.appendChild(b);
+  });
+}
+function renderBank(){
+  const list=document.getElementById("bankList"); list.innerHTML="";
+  let items=[];
+  for(const c in BANK){ BANK[c].forEach(function(t){ items.push({t:t,c:c}); }); }
+  const q=bankQuery.toLowerCase();
+  const filtered=items.filter(function(it){
+    if(bankCat==="__keep__"){ if(!bankKeep.has(it.t)) return false; }
+    else if(bankCat && it.c!==bankCat){ return false; }
+    if(q && it.t.toLowerCase().indexOf(q)<0) return false;
+    return true;
+  });
+  document.getElementById("bankCount").textContent = filtered.length+" sujet(s) · "+bankDone.size+" fait(s) · "+bankKeep.size+" gardé(s)";
+  filtered.forEach(function(it){
+    const row=document.createElement("div"); row.className="bitem"+(bankDone.has(it.t)?" done":"");
+    const txt=document.createElement("div"); txt.className="btext";
+    txt.textContent=it.t;
+    const cat=document.createElement("span"); cat.className="bcat"; cat.textContent=it.c; txt.appendChild(cat);
+    const tog=document.createElement("div"); tog.className="btog";
+    const bd=document.createElement("button"); bd.textContent="✓"; bd.title="Fait"; if(bankDone.has(it.t)) bd.classList.add("on");
+    bd.addEventListener("click",function(){ if(bankDone.has(it.t)) bankDone.delete(it.t); else bankDone.add(it.t); saveSet("peter_bank_done",bankDone); renderBank(); render(viewIdx); renderMonth(); });
+    const bk=document.createElement("button"); bk.textContent="★"; bk.title="Garder"; if(bankKeep.has(it.t)) bk.classList.add("on");
+    bk.addEventListener("click",function(){ if(bankKeep.has(it.t)) bankKeep.delete(it.t); else bankKeep.add(it.t); saveSet("peter_bank_keep",bankKeep); renderBank(); });
+    tog.appendChild(bd); tog.appendChild(bk);
+    if(isCustom(it.c,it.t)){ const bx=document.createElement("button"); bx.textContent="✕"; bx.title="Supprimer (sujet perso)";
+      bx.addEventListener("click",function(){ const arr=CUSTOM[it.c]||[]; const i=arr.indexOf(it.t); if(i>=0){ arr.splice(i,1); } const j=BANK[it.c].indexOf(it.t); if(j>=0){ BANK[it.c].splice(j,1); } saveCustom(); renderBank(); render(viewIdx); renderMonth(); });
+      tog.appendChild(bx); }
+    row.appendChild(txt); row.appendChild(tog);
+    list.appendChild(row);
+  });
+}
+document.getElementById("bankSearch").addEventListener("input",function(){ bankQuery=this.value; renderBank(); });
+
+/* ---- Banque de questions ---- */
+let qCat=todayIdx;
+function renderQFilters(){
+  const cont=document.getElementById("qFilters"); cont.innerHTML="";
+  [1,2,3,4,5,6,0].forEach(function(k){
+    const b=document.createElement("button"); b.className="fbtn"+(qCat===k?" on":""); b.textContent=DAYS[k].day;
+    b.addEventListener("click",function(){ qCat=k; renderQFilters(); renderQList(); });
+    cont.appendChild(b);
+  });
+}
+function renderQList(){
+  const list=document.getElementById("qList"); list.innerHTML="";
+  const qd=QDAY[qCat];
+  const head=document.createElement("div"); head.className="qbi"; head.style.color="var(--gold-soft)"; head.style.fontWeight="700"; head.textContent=DAYS[qCat].day+" · "+qd.label;
+  list.appendChild(head);
+  qd.items.forEach(function(t){ const d=document.createElement("div"); d.className="qbi"; d.textContent="• "+t; list.appendChild(d); });
+}
+
+/* ---- Sujets persos ---- */
+const CUSTOM_KEY="peter_custom";
+let CUSTOM={}; try{ CUSTOM=JSON.parse(localStorage.getItem(CUSTOM_KEY)||"{}"); }catch(e){ CUSTOM={}; }
+for(const c in CUSTOM){ BANK[c]=(BANK[c]||[]).concat(CUSTOM[c]); }
+function saveCustom(){ localStorage.setItem(CUSTOM_KEY, JSON.stringify(CUSTOM)); renderDataCount(); }
+function isCustom(cat,txt){ return (CUSTOM[cat]||[]).indexOf(txt)>=0; }
+(function(){
+  const sel=document.getElementById("addCat");
+  Object.keys(BANK).forEach(function(c){ const o=document.createElement("option"); o.value=c; o.textContent=c; sel.appendChild(o); });
+  document.getElementById("addBtn").addEventListener("click",function(){
+    const cat=sel.value, txt=document.getElementById("addTxt").value.trim();
+    if(!txt) return;
+    CUSTOM[cat]=CUSTOM[cat]||[];
+    if(CUSTOM[cat].indexOf(txt)<0 && BANK[cat].indexOf(txt)<0){ CUSTOM[cat].push(txt); BANK[cat].push(txt); saveCustom(); }
+    document.getElementById("addTxt").value="";
+    renderBank(); render(viewIdx); renderMonth();
+  });
+})();
+
+/* ---- Journal des Reels ---- */
+function loadReels(){ try{ return JSON.parse(localStorage.getItem("peter_reels")||"[]"); }catch(e){ return []; } }
+function saveReels(a){ localStorage.setItem("peter_reels", JSON.stringify(a)); }
+function renderReels(){
+  const a=loadReels().slice().sort(function(x,y){ return x.d<y.d?1:-1; });
+  const list=document.getElementById("reelList"); list.innerHTML="";
+  const top=document.getElementById("reelTop");
+  if(!a.length){ list.innerHTML='<div class="qbi" style="color:var(--muted)">Aucun Reel loggé pour l’instant · coche « Reel publié » et il apparaîtra ici.</div>'; top.innerHTML=""; return; }
+  a.forEach(function(r){
+    const row=document.createElement("div"); row.className="bitem";
+    const txt=document.createElement("div"); txt.className="btext"; txt.textContent=r.s;
+    const cat=document.createElement("span"); cat.className="bcat"; cat.textContent=r.d; txt.appendChild(cat);
+    const inp=document.createElement("input"); inp.className="vinp"; inp.type="number"; inp.placeholder="vues";
+    if(r.v!=null && r.v!==0) inp.value=r.v;
+    inp.addEventListener("change",function(){ const all=loadReels(); all.forEach(function(x){ if(x.d===r.d) x.v=parseInt(inp.value,10)||0; }); saveReels(all); renderReels(); });
+    row.appendChild(txt); row.appendChild(inp);
+    list.appendChild(row);
+  });
+  const withV=a.filter(function(r){ return r.v>0; }).sort(function(x,y){ return y.v-x.v; }).slice(0,3);
+  top.innerHTML = withV.length ? '<div class="lbl">Tes meilleurs sujets</div>'+withV.map(function(r){ return '<div class="qbi">'+Number(r.v).toLocaleString("fr-FR")+' vues · '+r.s+'</div>'; }).join("") : "";
+  renderStats();
+}
+
+/* ---- Stats ---- */
+function catOfSubject(s,d){
+  for(const c in BANK){ if(BANK[c].indexOf(s)>=0) return c; }
+  const m={0:"Foi",1:"Mental",2:"Vécu / Créateur",3:"Corps / Défi",4:"Masculinité",5:"Chantier",6:"Société / Tech"};
+  return m[new Date(d+"T12:00:00").getDay()]||"Autre";
+}
+function bestStreak(){
+  let best=0,cur=0; const d=new Date();
+  for(let i=0;i<400;i++){ if(localStorage.getItem(keyForDate(d,"reel"))==="1"){ cur++; if(cur>best) best=cur; } else cur=0; d.setDate(d.getDate()-1); }
+  return best;
+}
+function renderStats(){
+  const rec=document.getElementById("statRecord"); if(!rec) return;
+  rec.textContent="Streak actuel : "+streak()+" j · Record : "+bestStreak()+" j";
+  const a=loadReels().filter(function(r){ return r.v>0; });
+  const radar=document.getElementById("radarBox"), wkEl=document.getElementById("weekChart");
+  if(!a.length){ radar.innerHTML='<div class="qbi" style="color:var(--muted)">Pas encore de vues renseignées.</div>'; wkEl.innerHTML=""; return; }
+  const agg={};
+  a.forEach(function(r){ const c=catOfSubject(r.s,r.d); (agg[c]=agg[c]||[]).push(r.v); });
+  const cats=Object.keys(agg);
+  const avgs=cats.map(function(c){ const v=agg[c]; return v.reduce(function(x,y){return x+y;},0)/v.length; });
+  const mx=Math.max.apply(null,avgs)||1;
+  if(cats.length>=3){
+    const cx=170,cy=140,R=95,n=cats.length;
+    function pt(i,f){ const g=-Math.PI/2+i*2*Math.PI/n; return [(cx+Math.cos(g)*R*f).toFixed(1),(cy+Math.sin(g)*R*f).toFixed(1)]; }
+    let svg='<svg viewBox="0 0 340 290" style="max-width:340px;width:100%">';
+    [0.33,0.66,1].forEach(function(f){ svg+='<polygon points="'+cats.map(function(_,i){return pt(i,f).join(",");}).join(" ")+'" fill="none" stroke="#33161a" stroke-width="1"/>'; });
+    cats.forEach(function(_,i){ const e=pt(i,1); svg+='<line x1="'+cx+'" y1="'+cy+'" x2="'+e[0]+'" y2="'+e[1]+'" stroke="#33161a"/>'; });
+    svg+='<polygon points="'+cats.map(function(_,i){ return pt(i,Math.max(.04,avgs[i]/mx)).join(","); }).join(" ")+'" fill="rgba(230,36,41,.25)" stroke="var(--gold)" stroke-width="2"/>';
+    cats.forEach(function(c,i){ const e=pt(i,1.17); svg+='<text x="'+e[0]+'" y="'+e[1]+'" fill="#9a8f8f" font-size="9" text-anchor="middle">'+c.split(" / ")[0]+" "+(avgs[i]>=1000?Math.round(avgs[i]/100)/10+"K":Math.round(avgs[i]))+'</text>'; });
+    svg+='</svg>';
+    radar.innerHTML=svg;
+  } else {
+    radar.innerHTML=cats.map(function(c,i){ return '<div class="qbi">'+c+' : '+Math.round(avgs[i]).toLocaleString("fr-FR")+' vues en moyenne</div>'; }).join("");
+  }
+  const wkAgg={};
+  a.forEach(function(r){ const dt=new Date(r.d+"T12:00:00"); const mon=new Date(dt); mon.setDate(dt.getDate()-((dt.getDay()+6)%7)); const k=isoDate(mon); wkAgg[k]=(wkAgg[k]||0)+r.v; });
+  const wks=Object.keys(wkAgg).sort().slice(-10);
+  const wmx=Math.max.apply(null,wks.map(function(k){return wkAgg[k];}))||1;
+  let h='<div style="display:flex;align-items:flex-end;gap:6px;height:112px">';
+  wks.forEach(function(k){ const v=wkAgg[k]; const hh=Math.max(6,Math.round(v/wmx*86));
+    h+='<div style="flex:1;text-align:center"><div style="font-size:8px;color:var(--gold-soft)">'+(v>=1000?Math.round(v/100)/10+'K':v)+'</div><div style="height:'+hh+'px;background:linear-gradient(180deg,var(--gold),#6b2024);border-radius:3px 3px 0 0;box-shadow:0 0 8px rgba(230,36,41,.3)"></div><div style="font-size:8px;color:var(--muted);margin-top:2px">'+k.slice(5)+'</div></div>'; });
+  h+='</div>';
+  wkEl.innerHTML=h;
+}
+
+/* ---- Archive des defis ---- */
+(function(){
+  const n=new Date(); const cur=n.getFullYear()+"-"+((n.getMonth()<9?"0":"")+(n.getMonth()+1));
+  const prev=localStorage.getItem("peter_defi_month");
+  if(prev && prev!==cur){
+    let h={}; try{ h=JSON.parse(localStorage.getItem("peter_defi_history")||"{}"); }catch(e){ h={}; }
+    h[prev]=getDefi(); localStorage.setItem("peter_defi_history", JSON.stringify(h));
+  }
+  localStorage.setItem("peter_defi_month", cur);
+})();
+function renderDefiHistory(){
+  const el=document.getElementById("defiHistory"); if(!el) return;
+  let h={}; try{ h=JSON.parse(localStorage.getItem("peter_defi_history")||"{}"); }catch(e){ h={}; }
+  const ks=Object.keys(h).sort().reverse();
+  el.innerHTML = ks.length ? '<div class="wsep">Défis passés</div>'+ks.map(function(k){ return '<div class="qbi">'+k+' · '+h[k]+'</div>'; }).join("") : "";
+}
+
+/* ---- Export / import ---- */
+function collectData(){
+  const o={}; for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf("peter_")===0) o[k]=localStorage.getItem(k); }
+  return o;
+}
+function exportData(){
+  return JSON.stringify({app:"cest-peter-checklist",exporte:new Date().toLocaleString("fr-FR"),entrees:Object.keys(collectData()).length,data:collectData()},null,2);
+}
+function renderDataCount(){
+  const el=document.getElementById("dataCount"); if(!el) return;
+  const n=Object.keys(collectData()).length;
+  el.textContent = n ? n+" entrée(s) enregistrée(s) dans ce navigateur." : "Aucune donnée pour l’instant · coche une case, règle ton défi ou ajoute un sujet, puis exporte.";
+}
+function importData(str){
+  try{ let o=JSON.parse(str); if(o && o.data) o=o.data; let n=0; for(const k in o){ if(k.indexOf("peter_")===0){ localStorage.setItem(k,o[k]); n++; } }
+    alert(n+" entrées importées. La page va se recharger."); location.reload(); }
+  catch(e){ alert("Données invalides · vérifie le fichier ou le texte collé."); }
+}
+document.getElementById("expFile").addEventListener("click",function(){
+  if(!Object.keys(collectData()).length){ alert("Rien à exporter pour l’instant : coche une case ou ajoute un sujet d’abord."); return; }
+  const blob=new Blob([exportData()],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="peter-checklist-"+isoDate()+".json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); },2000);
+});
+document.getElementById("expCopy").addEventListener("click",function(){
+  const b=this, d=exportData();
+  function ok(){ b.textContent="✓ Copié !"; setTimeout(function(){ b.textContent="Copier les données"; },1500); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(d).then(ok).catch(function(){ fallback(d); ok(); }); }
+  else { fallback(d); ok(); }
+});
+document.getElementById("impBtn").addEventListener("click",function(){ const v=document.getElementById("impTxt").value.trim(); if(v) importData(v); });
+document.getElementById("impFile").addEventListener("change",function(){ const f=this.files[0]; if(!f) return; const r=new FileReader(); r.onload=function(){ importData(r.result); }; r.readAsText(f); });
+
+/* ---- Nettoyage des vieilles clés (>400 jours) ---- */
+(function(){
+  const cut=new Date(); cut.setDate(cut.getDate()-400); const ci=isoDate(cut); const rm=[];
+  for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); const m=k&&k.match(/^peter_(\d{4}-\d{2}-\d{2})_/); if(m && m[1]<ci) rm.push(k); }
+  rm.forEach(function(k){ localStorage.removeItem(k); });
+})();
+
+/* ---- Manifest PWA (data URI) ---- */
+(function(){
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="#050507"/><text x="50" y="68" font-size="52" font-family="Arial" font-weight="800" fill="#e62429" text-anchor="middle">P</text></svg>';
+  const man={name:"C’est Peter · Checklist",short_name:"Peter",start_url:".",display:"standalone",background_color:"#050507",theme_color:"#050507",
+    icons:[{src:"data:image/svg+xml;utf8,"+encodeURIComponent(svg),sizes:"any",type:"image/svg+xml"}]};
+  document.getElementById("manifestLink").href="data:application/manifest+json,"+encodeURIComponent(JSON.stringify(man));
+})();
+
+const fmt=new Intl.DateTimeFormat("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+document.getElementById("date").innerHTML = fmt.format(new Date());
+
+renderDefi();
+renderMonth();
+renderBankFilters();
+renderBank();
+renderQFilters();
+renderQList();
+renderReels();
+renderDataCount();
+renderDefiHistory();
+renderStats();
+render(todayIdx);
+buildDots();
+renderStreak();
+</script>
+</body>
+</html>
